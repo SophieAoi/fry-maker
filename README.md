@@ -14,6 +14,16 @@ A pixel-art Java game about preparing and serving fries.
 ./gradlew jar       # build/libs/fry-maker-0.1.0.jar
 ```
 
+## Controls
+
+| Input | Action |
+|---|---|
+| Left click | Pick up / place item |
+| `Esc` / `P` | Pause (then `Q` quit to title, `E` end day) |
+| `F3` | Debug overlay (FPS, UPS, mouse position) |
+
+Resize the window freely: the game scales by whole numbers and letterboxes so pixels stay crisp.
+
 ## Project layout
 
 ```
@@ -30,7 +40,7 @@ docs/DESIGN.md                game design doc: rules, timings, art specs
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Setup & design doc | done |
-| 1 | Engine skeleton: window, game loop, pixel scaling, input, scenes | |
+| 1 | Engine skeleton: window, game loop, pixel scaling, input, scenes | done |
 | 2 | Placeholder gameplay: stations, fryer timing, carry items | |
 | 3 | Customers, orders, patience, money | |
 | 4 | Pixel art & animation | |

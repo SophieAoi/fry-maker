@@ -30,7 +30,8 @@ A **day** lasts 3 minutes. At the end you see earnings against the day's goal. L
 | Pick up / place item | Left click on a station |
 | Chop at cutting board | Left click repeatedly (3 chops) |
 | Drop held item in trash | Click the trash can |
-| Pause | `Esc` |
+| Pause | `Esc` / `P` |
+| Debug overlay (FPS, mouse) | `F3` |
 
 The player holds **one item at a time**. It follows the cursor.
 
