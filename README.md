@@ -1,7 +1,7 @@
 # Fry Maker
 
 A little pixel art game where you run a fry stand. Chop potatoes, fry them,
-salt them, box them up and serve them before the timer runs out.
+salt them, box them up and serve them before the timer runs out. Made this for fun to practice coding in Java and also having a little fun with the pixel art!
 
 Made with plain Java (Swing/Java2D), no game engine.
 
