@@ -1,60 +1,50 @@
 # Fry Maker
 
-A pixel-art Java game about preparing and serving fries.
+A little pixel art game where you run a fry stand. Chop potatoes, fry them,
+salt them, box them up and serve them before the timer runs out.
 
-## Requirements
+Made with plain Java (Swing/Java2D), no game engine.
 
-- JDK 21 or newer (no global Gradle needed; the wrapper downloads it)
+## Running it
 
-## Run
+You need Java 21 or newer. Gradle comes with the project, so from the project folder just run:
 
-```sh
-./gradlew run       # launch the game
-./gradlew build     # compile + test
-./gradlew jar       # build/libs/fry-maker-0.1.0.jar
 ```
+./gradlew run
+```
+
+`./gradlew build` compiles and runs the tests, and `./gradlew jar` makes a jar in `build/libs/`.
 
 ## How to play
 
-1. Click the **BIN** to grab a potato, then click the **BOARD** to place it.
-2. Click the board 3 more times to chop it, then once more to pick up the cut fries.
-3. Drop them in a **FRYER**. Watch the bar: pull them out while it's **green** (6-10 s).
-4. Optional: click **SALT** while holding golden fries.
-5. Click a box size (**S / M / L**), then click **SERVE** on the counter to get paid.
-6. Messed up? Click **TRASH**.
+Grab a potato from the bin and put it on the cutting board. Click the board
+3 times to chop it, then once more to pick up the fries.
 
-## Controls
+Drop them in one of the fryers and watch the bar above it. Take them out while
+it's green. Too early and they're soggy, too late and they burn.
 
-| Input | Action |
-|---|---|
-| Left click | Use a station (what happens depends on what you're holding) |
-| `Esc` / `P` | Pause (then `Q` quit to title, `E` end day) |
-| `F3` | Debug overlay (FPS, UPS, mouse position) |
+Salt them if you want, pick a box size (S, M or L) and click SERVE to get paid.
+If something goes wrong, throw it in the trash.
 
-Resize the window freely: the game scales by whole numbers and letterboxes so pixels stay crisp.
+Other keys:
 
-## Project layout
+- Esc or P pauses (Q quits to the title, E ends the day)
+- F3 shows FPS and the mouse position
 
-```
-src/main/java/com/frymaker/   game code
-src/main/resources/sprites/   exported PNG sprites (loaded at runtime)
-src/main/resources/sounds/    .wav sound effects
-src/main/resources/fonts/     bitmap font sheets
-art/                          source art files (.aseprite) + palette
-docs/DESIGN.md                game design doc: rules, timings, art specs
-```
+## Where things are
 
-## Roadmap
+- `src/main/java/com/frymaker/` has the game code
+- `src/main/resources/` is for sprites, sounds and fonts
+- `art/` has the source art and the color palette
+- `docs/DESIGN.md` has the design notes (rules, timings, art specs)
 
-| Phase | Goal | Status |
-|---|---|---|
-| 0 | Setup & design doc | done |
-| 1 | Engine skeleton: window, game loop, pixel scaling, input, scenes | done |
-| 2 | Placeholder gameplay: stations, fryer timing, carry items | done |
-| 3 | Customers, orders, patience, money | |
-| 4 | Pixel art & animation | |
-| 5 | Game feel: sound, particles, screen shake | |
-| 6 | Progression: days, upgrades, new menu items, saves | |
-| 7 | Polish & release packaging | |
+## To do
 
-See [docs/DESIGN.md](docs/DESIGN.md) for the full spec.
+- [x] Project setup and design doc
+- [x] Window, game loop and pixel scaling
+- [x] Stations and cooking
+- [ ] Customers with orders and patience
+- [ ] Real pixel art and animations
+- [ ] Sound and effects
+- [ ] More days, upgrades and new menu items
+- [ ] Polish and release
