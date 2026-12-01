@@ -3,52 +3,74 @@ package com.frymaker.game;
 import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
+import com.frymaker.entities.BoxSize;
+import com.frymaker.entities.Hand;
+import com.frymaker.stations.BoxSlot;
+import com.frymaker.stations.CuttingBoard;
+import com.frymaker.stations.FryerBasket;
+import com.frymaker.stations.PotatoBin;
+import com.frymaker.stations.SaltShaker;
+import com.frymaker.stations.ServeStation;
+import com.frymaker.stations.Station;
+import com.frymaker.stations.StationContext;
+import com.frymaker.stations.TrashCan;
+import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
+import com.frymaker.ui.Popups;
 import com.frymaker.ui.Text;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
+import java.util.List;
 
 /**
- * The kitchen. PHASE 1 SANDBOX: proves the engine works end-to-end with one item
- * you can pick up and drop on a SERVE zone, plus the HUD, day timer and pause menu.
- * Phase 2 replaces the sandbox item with real stations (docs/DESIGN.md §4).
+ * The kitchen: stations, the player's hand, the day timer and money.
+ *
+ * Click a station to interact with it; what happens depends on what you're holding
+ * (docs/DESIGN.md §4). Customers arrive in Phase 3; for now SERVE pays for any golden box.
  */
-public final class GameScene implements Scene {
+public final class GameScene implements Scene, StationContext {
 
     // Layout (docs/DESIGN.md §7).
     static final int HUD_HEIGHT = 16;
     static final int COUNTER_Y = 80;
     static final int COUNTER_HEIGHT = 8;
     static final int KITCHEN_Y = COUNTER_Y + COUNTER_HEIGHT;
+    static final int STATION_Y = 112;
+    static final int STATUS_BAR_Y = 164;
 
     static final double DAY_LENGTH_SECONDS = 180;
     static final int DAY_GOAL = 25;
-    private static final int SANDBOX_PRICE = 3;
-    private static final int ITEM_SIZE = 16;
 
     private static final Color PAUSE_DIM = new Color(0, 0, 0, 170);
 
     private final Game game;
+    private final Hand hand = new Hand();
+    private final Popups popups = new Popups();
+    private final List<Station> stations = List.of(
+            new PotatoBin(8, STATION_Y),
+            new CuttingBoard(48, STATION_Y),
+            new FryerBasket(98, STATION_Y),
+            new FryerBasket(140, STATION_Y),
+            new SaltShaker(186, STATION_Y),
+            new BoxSlot(BoxSize.SMALL, 214, STATION_Y),
+            new BoxSlot(BoxSize.MEDIUM, 234, STATION_Y),
+            new BoxSlot(BoxSize.LARGE, 254, STATION_Y),
+            new TrashCan(284, STATION_Y),
+            new ServeStation(232, COUNTER_Y - 18));
+
     private double timeLeft = DAY_LENGTH_SECONDS;
+    private double elapsed;
     private int money;
     private boolean paused;
-
-    // Sandbox state.
-    private final Rectangle binZone = new Rectangle(16, KITCHEN_Y + 20, 32, 32);
-    private final Rectangle serveZone = new Rectangle(264, KITCHEN_Y + 20, 40, 40);
-    private final Rectangle item = new Rectangle(0, 0, ITEM_SIZE, ITEM_SIZE);
-    private boolean holding;
-    private boolean hovering;
-    private double popupTime;
-    private int popupX;
-    private int popupY;
+    private Station hovered;
 
     public GameScene(Game game) {
         this.game = game;
-        respawnItem();
     }
+
+    // ---------------------------------------------------------------- update
 
     @Override
     public void update(double dt) {
@@ -66,55 +88,49 @@ public final class GameScene implements Scene {
             return;
         }
 
+        elapsed += dt;
         timeLeft -= dt;
         if (timeLeft <= 0) {
             timeLeft = 0;
             endDay();
             return;
         }
-        popupTime = Math.max(0, popupTime - dt);
 
-        int mx = in.mouseX();
-        int my = in.mouseY();
-        hovering = !holding && in.isMouseInView() && item.contains(mx, my);
-
-        if (holding) {
-            item.setLocation(mx - ITEM_SIZE / 2, my - ITEM_SIZE / 2);
+        for (Station s : stations) {
+            s.update(dt, this);
         }
+        popups.update(dt);
 
-        if (in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView()) {
-            if (holding) {
-                drop(mx, my);
-            } else if (hovering) {
-                holding = true;
-                item.setLocation(mx - ITEM_SIZE / 2, my - ITEM_SIZE / 2);
+        hovered = in.isMouseInView() ? stationAt(in.mouseX(), in.mouseY()) : null;
+        if (hovered != null && in.wasMousePressed(Input.MOUSE_LEFT)) {
+            hovered.click(hand, this);
+        }
+    }
+
+    private Station stationAt(int x, int y) {
+        for (Station s : stations) {
+            if (s.contains(x, y)) {
+                return s;
             }
         }
-    }
-
-    private void drop(int mx, int my) {
-        holding = false;
-        if (serveZone.contains(mx, my)) {
-            money += SANDBOX_PRICE;
-            popupTime = 1.0;
-            popupX = serveZone.x + serveZone.width / 2;
-            popupY = serveZone.y - 4;
-            respawnItem();
-            return;
-        }
-        // Keep the item on the kitchen floor.
-        int x = Math.clamp(mx - ITEM_SIZE / 2, 0, Game.WIDTH - ITEM_SIZE);
-        int y = Math.clamp(my - ITEM_SIZE / 2, KITCHEN_Y, Game.HEIGHT - ITEM_SIZE);
-        item.setLocation(x, y);
-    }
-
-    private void respawnItem() {
-        item.setLocation(binZone.x + (binZone.width - ITEM_SIZE) / 2,
-                binZone.y + (binZone.height - ITEM_SIZE) / 2);
+        return null;
     }
 
     private void endDay() {
         game.scenes().change(new EndOfDayScene(game, money, DAY_GOAL));
+    }
+
+    // ---------------------------------------------------------------- StationContext
+
+    @Override
+    public void popup(String text, int x, int y, Color color) {
+        popups.add(text, x, y, color);
+    }
+
+    @Override
+    public void earn(int amount, int x, int y) {
+        money += amount;
+        popups.add("+$" + amount, x, y, Palette.YELLOW);
     }
 
     // ---------------------------------------------------------------- rendering
@@ -122,12 +138,25 @@ public final class GameScene implements Scene {
     @Override
     public void render(Graphics2D g) {
         renderRoom(g);
-        renderZone(g, binZone, "BIN", Palette.BROWN);
-        renderZone(g, serveZone, "SERVE", Palette.GREEN);
-        Text.drawCentered(g, "Click the potato, then click SERVE", Game.WIDTH / 2, 40,
-                Palette.WHITE, Palette.DARK_NAVY, Text.MEDIUM);
-        renderItem(g);
-        renderPopup(g);
+        renderMenuBoard(g);
+        Text.drawCentered(g, "Potato > Chop x3 > Fry until golden", 172, 30, Palette.WHITE, Palette.DARK_NAVY,
+                Text.SMALL);
+        Text.drawCentered(g, "> Salt (optional) > Box > Serve", 172, 42, Palette.WHITE, Palette.DARK_NAVY,
+                Text.SMALL);
+
+        for (Station s : stations) {
+            s.render(g, elapsed);
+            s.renderLabel(g);
+        }
+        if (hovered != null) {
+            Rectangle r = hovered.bounds();
+            g.setColor(Palette.WHITE);
+            g.drawRect(r.x - 2, r.y - 2, r.width + 3, r.height + 3);
+        }
+
+        renderStatusBar(g);
+        popups.render(g);
+        renderHeldItem(g);
         renderHud(g);
         if (paused) {
             renderPause(g);
@@ -135,7 +164,7 @@ public final class GameScene implements Scene {
     }
 
     private void renderRoom(Graphics2D g) {
-        // Back wall (customer area).
+        // Back wall (customers will stand here in Phase 3).
         g.setColor(Palette.LAVENDER);
         g.fillRect(0, HUD_HEIGHT, Game.WIDTH, COUNTER_Y - HUD_HEIGHT);
         g.setColor(Palette.DARK_PURPLE);
@@ -144,11 +173,11 @@ public final class GameScene implements Scene {
         }
 
         // Kitchen floor: 16x16 checker tiles.
-        for (int y = KITCHEN_Y; y < Game.HEIGHT; y += 16) {
+        for (int y = KITCHEN_Y; y < STATUS_BAR_Y; y += 16) {
             for (int x = 0; x < Game.WIDTH; x += 16) {
                 boolean dark = ((x + y) / 16) % 2 == 0;
                 g.setColor(dark ? Palette.LIGHT_GREY : Palette.WHITE);
-                g.fillRect(x, y, 16, 16);
+                g.fillRect(x, y, 16, Math.min(16, STATUS_BAR_Y - y));
             }
         }
 
@@ -161,45 +190,43 @@ public final class GameScene implements Scene {
         g.fillRect(0, KITCHEN_Y - 1, Game.WIDTH, 1);
     }
 
-    private void renderZone(Graphics2D g, Rectangle r, String label, Color color) {
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(r.x - 1, r.y - 1, r.width + 2, r.height + 12);
-        g.setColor(color);
-        g.drawRect(r.x, r.y, r.width - 1, r.height - 1);
-        Text.drawCentered(g, label, r.x + r.width / 2, r.y + r.height, Palette.WHITE, null, Text.SMALL);
-    }
-
-    private void renderItem(Graphics2D g) {
-        int x = item.x;
-        int y = item.y;
-        if (holding) {
-            // Shadow on the floor makes it read as "lifted".
-            g.setColor(Palette.DARK_NAVY);
-            g.fillOval(x + 2, y + 13, 12, 4);
-            y -= 3;
-        }
-        // Potato: navy outline, brown skin, peach "eyes".
-        g.setColor(Palette.DARK_NAVY);
-        g.fillOval(x, y + 2, 16, 12);
+    private void renderMenuBoard(Graphics2D g) {
+        int x = 8;
+        int y = 22;
         g.setColor(Palette.BROWN);
-        g.fillOval(x + 1, y + 3, 14, 10);
-        g.setColor(Palette.PEACH);
-        g.fillRect(x + 4, y + 6, 1, 1);
-        g.fillRect(x + 9, y + 5, 1, 1);
-        g.fillRect(x + 11, y + 9, 1, 1);
-        if (hovering) {
-            g.setColor(Palette.WHITE);
-            g.drawRect(x - 2, y, ITEM_SIZE + 3, ITEM_SIZE - 1);
+        g.fillRect(x, y, 64, 52);
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(x + 2, y + 2, 60, 48);
+        Text.drawCentered(g, "MENU", x + 32, y + 3, Palette.YELLOW, null, Text.SMALL);
+        int row = y + 15;
+        for (BoxSize size : BoxSize.values()) {
+            Text.draw(g, size.letter() + " fries", x + 6, row, Palette.WHITE, Text.SMALL);
+            String price = "$" + size.price();
+            Text.draw(g, price, x + 58 - Text.width(g, price, Text.SMALL), row, Palette.GREEN, Text.SMALL);
+            row += 11;
         }
     }
 
-    private void renderPopup(Graphics2D g) {
-        if (popupTime <= 0) {
+    private void renderStatusBar(Graphics2D g) {
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(0, STATUS_BAR_Y, Game.WIDTH, Game.HEIGHT - STATUS_BAR_Y);
+        String text = hand.isEmpty()
+                ? "Hands empty - click the BIN for a potato"
+                : "Holding: " + hand.held().describe();
+        Text.draw(g, text, 6, STATUS_BAR_Y + 3, hand.isEmpty() ? Palette.LAVENDER : Palette.WHITE, Text.SMALL);
+    }
+
+    private void renderHeldItem(Graphics2D g) {
+        Input in = game.input();
+        if (hand.isEmpty() || !in.isMouseInView()) {
             return;
         }
-        int rise = (int) ((1.0 - popupTime) * 12);
-        Text.drawCentered(g, "+$" + SANDBOX_PRICE, popupX, popupY - rise, Palette.YELLOW, Palette.DARK_NAVY,
-                Text.MEDIUM);
+        int x = in.mouseX() - ItemArt.SIZE / 2;
+        int y = in.mouseY() - ItemArt.SIZE + 2;
+        // Shadow under the cursor makes the item read as "carried".
+        g.setColor(Palette.DARK_NAVY);
+        g.fillOval(x + 3, in.mouseY() + 2, 10, 3);
+        ItemArt.draw(g, hand.held(), x, y);
     }
 
     private void renderHud(Graphics2D g) {
