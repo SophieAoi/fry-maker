@@ -1,5 +1,6 @@
 package com.frymaker.stations;
 
+import com.frymaker.customers.CustomerQueue;
 import com.frymaker.entities.FryBox;
 import com.frymaker.entities.Hand;
 import com.frymaker.ui.Palette;
@@ -7,27 +8,37 @@ import com.frymaker.ui.Text;
 import java.awt.Graphics2D;
 
 /**
- * The service bell on the counter. Hand over a boxed order to get paid.
- *
- * PHASE 2: no customers yet, so any golden box is accepted at its size's price.
- * Phase 3 checks the box against the front customer's order instead.
+ * The service bell on the counter. Hands the box you're holding to the customer
+ * at the front of the line, who checks it against their order.
  */
 public final class ServeStation extends Station {
 
-    public ServeStation(int x, int y) {
+    private final CustomerQueue customers;
+
+    public ServeStation(int x, int y, CustomerQueue customers) {
         super("SERVE", x, y, 40, 20);
+        this.customers = customers;
+    }
+
+    /** Where "+$N" pops up when someone pays. */
+    public int payPopupX() {
+        return centerX();
+    }
+
+    public int payPopupY() {
+        return popupY();
     }
 
     @Override
     public void click(Hand hand, StationContext ctx) {
         switch (hand.held()) {
             case FryBox box -> {
-                hand.take();
-                switch (box.doneness()) {
-                    case GOLDEN -> ctx.earn(box.size().price(), centerX(), popupY());
-                    case SOGGY -> complain(ctx, "Too soggy! No sale");
-                    case BURNT -> complain(ctx, "Burnt! No sale");
+                if (customers.front() == null) {
+                    complain(ctx, "No one's waiting");
+                    return;
                 }
+                hand.take();
+                ctx.served(customers.serve(box));
             }
             case null -> complain(ctx, "Bring a fry box");
             default -> complain(ctx, "Box it first");

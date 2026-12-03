@@ -3,8 +3,10 @@ package com.frymaker.game;
 import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
+import com.frymaker.ui.Icons;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
@@ -15,14 +17,12 @@ public final class EndOfDayScene implements Scene {
     private static final double INPUT_DELAY = 0.75;
 
     private final Game game;
-    private final int earned;
-    private final int goal;
+    private final DayResult result;
     private double time;
 
-    public EndOfDayScene(Game game, int earned, int goal) {
+    public EndOfDayScene(Game game, DayResult result) {
         this.game = game;
-        this.earned = earned;
-        this.goal = goal;
+        this.result = result;
     }
 
     @Override
@@ -44,16 +44,40 @@ public final class EndOfDayScene implements Scene {
         g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
 
         int cx = Game.WIDTH / 2;
-        Text.drawCentered(g, "DAY 1 COMPLETE", cx, 20, Palette.YELLOW, Palette.RED, Text.LARGE);
-        Text.drawCentered(g, "Earned  $" + earned, cx, 64, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
-        Text.drawCentered(g, "Goal    $" + goal, cx, 80, Palette.LAVENDER, Palette.BLACK, Text.MEDIUM);
+        Text.drawCentered(g, "DAY 1 COMPLETE", cx, 10, Palette.YELLOW, Palette.RED, Text.LARGE);
 
-        boolean won = earned >= goal;
-        Text.drawCentered(g, won ? "GOAL REACHED!" : "MISSED THE GOAL", cx, 104,
+        // Stars, scaled up 2x so they read as a rating.
+        for (int i = 0; i < DayResult.MAX_STARS; i++) {
+            Graphics2D sg = (Graphics2D) g.create();
+            sg.translate(cx - 24 + i * 17, 42);
+            sg.scale(2, 2);
+            Icons.star(sg, 0, 0, i < result.stars());
+            sg.dispose();
+        }
+
+        int labelX = cx - 60;
+        int valueX = cx + 60;
+        int y = 64;
+        y = row(g, "Earned", "$" + result.earned(), Palette.YELLOW, labelX, valueX, y);
+        y = row(g, "Goal", "$" + result.goal(), Palette.LAVENDER, labelX, valueX, y);
+        y = row(g, "Customers served", String.valueOf(result.served()), Palette.GREEN, labelX, valueX, y);
+        y = row(g, "Wrong orders", String.valueOf(result.refused()), Palette.PINK, labelX, valueX, y);
+        row(g, "Walked out", String.valueOf(result.walkouts()), Palette.RED, labelX, valueX, y);
+
+        boolean won = result.reachedGoal();
+        Text.drawCentered(g, won ? "GOAL REACHED!" : "MISSED THE GOAL", cx, 128,
                 won ? Palette.GREEN : Palette.RED, Palette.BLACK, Text.MEDIUM);
 
         if (time >= INPUT_DELAY && (int) (time * 2) % 2 == 0) {
-            Text.drawCentered(g, "CLICK TO CONTINUE", cx, 140, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
+            Text.drawCentered(g, "CLICK TO CONTINUE", cx, 152, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
         }
+    }
+
+    /** One "label ..... value" line; returns the next row's y. */
+    private static int row(Graphics2D g, String label, String value, Color valueColor,
+                           int labelX, int valueX, int y) {
+        Text.draw(g, label, labelX, y, Palette.WHITE, Text.SMALL);
+        Text.draw(g, value, valueX - Text.width(g, value, Text.SMALL), y, valueColor, Text.SMALL);
+        return y + 11;
     }
 }

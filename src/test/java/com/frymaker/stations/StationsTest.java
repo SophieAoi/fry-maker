@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.frymaker.customers.CustomerQueue;
+import com.frymaker.customers.Order;
+import com.frymaker.customers.ServeResult;
 import com.frymaker.entities.BoxSize;
 import com.frymaker.entities.CookedFries;
 import com.frymaker.entities.CutFries;
@@ -13,6 +16,7 @@ import com.frymaker.entities.Doneness;
 import com.frymaker.entities.FryBox;
 import com.frymaker.entities.Hand;
 import com.frymaker.entities.Potato;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class StationsTest {
@@ -28,6 +32,17 @@ class StationsTest {
         }
     }
 
+    /** A closed queue (no random arrivals) with one customer already standing at the bell. */
+    private static CustomerQueue queueWithCustomer(Order order) {
+        CustomerQueue queue = new CustomerQueue(new Random(1));
+        queue.setOpen(false);
+        queue.arrive(order);
+        for (int i = 0; i < 10 * 60; i++) {
+            queue.update(TICK, c -> {});
+        }
+        return queue;
+    }
+
     // ---------------------------------------------------------------- full flow
 
     @Test
@@ -37,7 +52,8 @@ class StationsTest {
         FryerBasket fryer = new FryerBasket(0, 0);
         SaltShaker salt = new SaltShaker(0, 0);
         BoxSlot medium = new BoxSlot(BoxSize.MEDIUM, 0, 0);
-        ServeStation serve = new ServeStation(0, 0);
+        CustomerQueue queue = queueWithCustomer(new Order(BoxSize.MEDIUM, true));
+        ServeStation serve = new ServeStation(0, 0, queue);
 
         bin.click(hand, ctx);
         assertInstanceOf(Potato.class, hand.held());
@@ -60,7 +76,9 @@ class StationsTest {
 
         serve.click(hand, ctx);
         assertTrue(hand.isEmpty());
-        assertEquals(BoxSize.MEDIUM.price(), ctx.earned);
+        assertEquals(ServeResult.PERFECT, ctx.outcomes.getFirst().result());
+        // Price plus a tip; the customer waited ~10 s of 30, so the tip is $1.
+        assertEquals(BoxSize.MEDIUM.price() + 1, ctx.earned);
     }
 
     // ---------------------------------------------------------------- bin
@@ -202,19 +220,30 @@ class StationsTest {
 
     @Test
     void serveRejectsBadFriesWithoutPaying() {
-        ServeStation serve = new ServeStation(0, 0);
+        ServeStation serve = new ServeStation(0, 0, queueWithCustomer(new Order(BoxSize.LARGE, false)));
         hand.put(new FryBox(BoxSize.LARGE, Doneness.BURNT, false));
         serve.click(hand, ctx);
         assertTrue(hand.isEmpty());
+        assertEquals(ServeResult.BURNT, ctx.outcomes.getFirst().result());
         assertEquals(0, ctx.earned);
     }
 
     @Test
     void serveNeedsABox() {
         hand.put(new CookedFries(Doneness.GOLDEN, true));
-        new ServeStation(0, 0).click(hand, ctx);
+        new ServeStation(0, 0, queueWithCustomer(new Order(BoxSize.SMALL, true))).click(hand, ctx);
         assertFalse(hand.isEmpty());
-        assertEquals(0, ctx.earned);
+        assertTrue(ctx.outcomes.isEmpty());
+    }
+
+    @Test
+    void serveKeepsTheBoxWhenNobodyIsWaiting() {
+        CustomerQueue empty = new CustomerQueue(new Random(1));
+        empty.setOpen(false);
+        hand.put(new FryBox(BoxSize.SMALL, Doneness.GOLDEN, false));
+        new ServeStation(0, 0, empty).click(hand, ctx);
+        assertFalse(hand.isEmpty());
+        assertEquals("No one's waiting", ctx.lastPopup());
     }
 
     // ---------------------------------------------------------------- trash

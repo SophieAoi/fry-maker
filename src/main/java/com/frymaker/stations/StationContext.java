@@ -1,5 +1,6 @@
 package com.frymaker.stations;
 
+import com.frymaker.customers.ServeOutcome;
 import java.awt.Color;
 
 /**
@@ -11,6 +12,6 @@ public interface StationContext {
     /** Shows a floating message centered at (x, y). */
     void popup(String text, int x, int y, Color color);
 
-    /** Adds money to the day's total and shows "+$amount" at (x, y). */
-    void earn(int amount, int x, int y);
+    /** A box was handed to a customer: pay, react and count it. */
+    void served(ServeOutcome outcome);
 }

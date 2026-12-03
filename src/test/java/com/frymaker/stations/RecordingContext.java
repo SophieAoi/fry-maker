@@ -1,13 +1,15 @@
 package com.frymaker.stations;
 
+import com.frymaker.customers.ServeOutcome;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Test double: remembers popups and earnings instead of drawing them. */
+/** Test double: remembers popups and serve outcomes instead of drawing them. */
 final class RecordingContext implements StationContext {
 
     final List<String> popups = new ArrayList<>();
+    final List<ServeOutcome> outcomes = new ArrayList<>();
     int earned;
 
     @Override
@@ -16,8 +18,9 @@ final class RecordingContext implements StationContext {
     }
 
     @Override
-    public void earn(int amount, int x, int y) {
-        earned += amount;
+    public void served(ServeOutcome outcome) {
+        outcomes.add(outcome);
+        earned += outcome.payment();
     }
 
     String lastPopup() {

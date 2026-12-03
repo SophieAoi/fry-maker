@@ -3,6 +3,9 @@ package com.frymaker.game;
 import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
+import com.frymaker.customers.Customer;
+import com.frymaker.customers.CustomerQueue;
+import com.frymaker.customers.ServeOutcome;
 import com.frymaker.entities.BoxSize;
 import com.frymaker.entities.Hand;
 import com.frymaker.stations.BoxSlot;
@@ -14,6 +17,8 @@ import com.frymaker.stations.ServeStation;
 import com.frymaker.stations.Station;
 import com.frymaker.stations.StationContext;
 import com.frymaker.stations.TrashCan;
+import com.frymaker.ui.CustomerArt;
+import com.frymaker.ui.Icons;
 import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Popups;
@@ -23,14 +28,16 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.util.List;
+import java.util.Random;
 
 /**
- * The kitchen: stations, the player's hand, the day timer and money.
+ * The kitchen: customers, stations, the player's hand, the day timer and money.
  *
  * Click a station to interact with it; what happens depends on what you're holding
- * (docs/DESIGN.md §4). Customers arrive in Phase 3; for now SERVE pays for any golden box.
+ * (docs/DESIGN.md §4). Customers line up with orders (§6); hand a box to the one at
+ * the bell by clicking SERVE.
  */
-public final class GameScene implements Scene, StationContext {
+public final class GameScene implements Scene, StationContext, CustomerQueue.Listener {
 
     // Layout (docs/DESIGN.md §7).
     static final int HUD_HEIGHT = 16;
@@ -42,12 +49,16 @@ public final class GameScene implements Scene, StationContext {
 
     static final double DAY_LENGTH_SECONDS = 180;
     static final int DAY_GOAL = 25;
+    /** No new customers in the last few seconds; there wouldn't be time to serve them. */
+    static final double LAST_CALL_SECONDS = 15;
 
     private static final Color PAUSE_DIM = new Color(0, 0, 0, 170);
 
     private final Game game;
     private final Hand hand = new Hand();
     private final Popups popups = new Popups();
+    private final CustomerQueue customers = new CustomerQueue(new Random());
+    private final ServeStation serveStation = new ServeStation(232, COUNTER_Y - 18, customers);
     private final List<Station> stations = List.of(
             new PotatoBin(8, STATION_Y),
             new CuttingBoard(48, STATION_Y),
@@ -58,11 +69,15 @@ public final class GameScene implements Scene, StationContext {
             new BoxSlot(BoxSize.MEDIUM, 234, STATION_Y),
             new BoxSlot(BoxSize.LARGE, 254, STATION_Y),
             new TrashCan(284, STATION_Y),
-            new ServeStation(232, COUNTER_Y - 18));
+            serveStation);
 
     private double timeLeft = DAY_LENGTH_SECONDS;
     private double elapsed;
     private int money;
+    private int stars = DayResult.MAX_STARS;
+    private int served;
+    private int refused;
+    private int walkouts;
     private boolean paused;
     private Station hovered;
 
@@ -96,6 +111,8 @@ public final class GameScene implements Scene, StationContext {
             return;
         }
 
+        customers.setOpen(timeLeft > LAST_CALL_SECONDS);
+        customers.update(dt, this);
         for (Station s : stations) {
             s.update(dt, this);
         }
@@ -117,10 +134,11 @@ public final class GameScene implements Scene, StationContext {
     }
 
     private void endDay() {
-        game.scenes().change(new EndOfDayScene(game, money, DAY_GOAL));
+        game.scenes().change(new EndOfDayScene(game,
+                new DayResult(money, DAY_GOAL, served, refused, walkouts, stars)));
     }
 
-    // ---------------------------------------------------------------- StationContext
+    // ---------------------------------------------------------------- StationContext / Listener
 
     @Override
     public void popup(String text, int x, int y, Color color) {
@@ -128,9 +146,25 @@ public final class GameScene implements Scene, StationContext {
     }
 
     @Override
-    public void earn(int amount, int x, int y) {
-        money += amount;
-        popups.add("+$" + amount, x, y, Palette.YELLOW);
+    public void served(ServeOutcome outcome) {
+        int cx = outcome.customer().centerX();
+        if (outcome.result().isSuccess()) {
+            served++;
+            money += outcome.payment();
+            popups.add(outcome.result().reaction(), cx, CustomerArt.POPUP_Y, Palette.GREEN);
+            popups.add("+$" + outcome.payment(), serveStation.payPopupX(), serveStation.payPopupY(),
+                    Palette.YELLOW);
+        } else {
+            refused++;
+            popups.add(outcome.result().reaction(), cx, CustomerArt.POPUP_Y, Palette.PINK);
+        }
+    }
+
+    @Override
+    public void walkedOut(Customer customer) {
+        walkouts++;
+        stars = Math.max(0, stars - 1);
+        popups.add("Too slow!", customer.centerX(), CustomerArt.POPUP_Y, Palette.RED);
     }
 
     // ---------------------------------------------------------------- rendering
@@ -139,10 +173,9 @@ public final class GameScene implements Scene, StationContext {
     public void render(Graphics2D g) {
         renderRoom(g);
         renderMenuBoard(g);
-        Text.drawCentered(g, "Potato > Chop x3 > Fry until golden", 172, 30, Palette.WHITE, Palette.DARK_NAVY,
-                Text.SMALL);
-        Text.drawCentered(g, "> Salt (optional) > Box > Serve", 172, 42, Palette.WHITE, Palette.DARK_NAVY,
-                Text.SMALL);
+        for (Customer c : customers.everyone()) {
+            CustomerArt.draw(g, c, elapsed);
+        }
 
         for (Station s : stations) {
             s.render(g, elapsed);
@@ -164,7 +197,7 @@ public final class GameScene implements Scene, StationContext {
     }
 
     private void renderRoom(Graphics2D g) {
-        // Back wall (customers will stand here in Phase 3).
+        // Back wall (customers line up in front of it).
         g.setColor(Palette.LAVENDER);
         g.fillRect(0, HUD_HEIGHT, Game.WIDTH, COUNTER_Y - HUD_HEIGHT);
         g.setColor(Palette.DARK_PURPLE);
@@ -242,8 +275,13 @@ public final class GameScene implements Scene, StationContext {
         int secs = (int) Math.ceil(timeLeft);
         String clock = String.format("%d:%02d", secs / 60, secs % 60);
         Color clockColor = timeLeft <= 30 && (int) (timeLeft * 4) % 2 == 0 ? Palette.RED : Palette.WHITE;
-        Text.drawShadowed(g, clock, Game.WIDTH - Text.width(g, clock, Text.MEDIUM) - 6, 2, clockColor,
-                Palette.BLACK, Text.MEDIUM);
+        int clockX = Game.WIDTH - Text.width(g, clock, Text.MEDIUM) - 6;
+        Text.drawShadowed(g, clock, clockX, 2, clockColor, Palette.BLACK, Text.MEDIUM);
+
+        // Reputation stars, left of the clock.
+        for (int i = 0; i < DayResult.MAX_STARS; i++) {
+            Icons.star(g, clockX - 34 + i * 9, 4, i < stars);
+        }
     }
 
     private void renderPause(Graphics2D g) {

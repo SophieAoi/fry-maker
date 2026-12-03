@@ -23,8 +23,14 @@ Grab a potato from the bin and put it on the cutting board. Click the board
 Drop them in one of the fryers and watch the bar above it. Take them out while
 it's green. Too early and they're soggy, too late and they burn.
 
-Salt them if you want, pick a box size (S, M or L) and click SERVE to get paid.
+Customers line up at the counter with a bubble showing what they want: the box
+size, and salt or no salt (a crossed-out shaker means no salt). Make it, then
+click SERVE to hand it to whoever's at the front. Get it right and they pay,
+plus a tip if they didn't wait long. Get it wrong and they leave without paying.
 If something goes wrong, throw it in the trash.
+
+Keep an eye on the bar under each order. If it runs out, the customer walks
+out and you lose a star.
 
 Other keys:
 
@@ -43,7 +49,7 @@ Other keys:
 - [x] Project setup and design doc
 - [x] Window, game loop and pixel scaling
 - [x] Stations and cooking
-- [ ] Customers with orders and patience
+- [x] Customers with orders and patience
 - [ ] Real pixel art and animations
 - [ ] Sound and effects
 - [ ] More days, upgrades and new menu items
