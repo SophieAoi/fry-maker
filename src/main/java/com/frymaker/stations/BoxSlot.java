@@ -1,5 +1,6 @@
 package com.frymaker.stations;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.entities.BoxSize;
 import com.frymaker.entities.CookedFries;
 import com.frymaker.entities.FryBox;
@@ -28,6 +29,7 @@ public final class BoxSlot extends Station {
             case CookedFries f -> {
                 hand.take();
                 hand.put(FryBox.of(size, f));
+                ctx.play(Sfx.BOX);
                 say(ctx, size.letter() + " box");
             }
             case FryBox b -> complain(ctx, "Already boxed");

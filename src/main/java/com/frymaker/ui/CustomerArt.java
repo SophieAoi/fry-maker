@@ -62,6 +62,9 @@ public final class CustomerArt {
         // Stand still, or alternate the two walking frames and bob up on one of them.
         int frame = c.isWalking() ? 1 + (int) (time * 6) % 2 : 0;
         int y = TOP_Y - (frame == 1 ? 1 : 0);
+        if (c.state() == Customer.State.LEAVING_HAPPY) {
+            y -= (int) Math.round(Math.abs(Math.sin(time * 12)) * 3); // happy little hops
+        }
 
         Mood mood = switch (c.state()) {
             case LEAVING_HAPPY -> Mood.HAPPY;

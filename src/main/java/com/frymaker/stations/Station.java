@@ -1,5 +1,6 @@
 package com.frymaker.stations;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.entities.Hand;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
@@ -12,8 +13,12 @@ import java.awt.Rectangle;
  */
 public abstract class Station {
 
+    /** How long a station stays squashed down after a successful click. */
+    private static final double BUMP_SECONDS = 0.1;
+
     protected final Rectangle bounds;
     private final String label;
+    private double bumpLeft;
 
     protected Station(String label, int x, int y, int width, int height) {
         this.label = label;
@@ -34,6 +39,16 @@ public abstract class Station {
 
     /** Advance timers. Most stations have none. */
     public void update(double dt, StationContext ctx) {}
+
+    /** Advances the bump animation. Called every tick by the kitchen. */
+    public final void updateBump(double dt) {
+        bumpLeft = Math.max(0, bumpLeft - dt);
+    }
+
+    /** Pixels to draw the station lower by: 1 right after a successful click, else 0. */
+    public int bumpOffset() {
+        return bumpLeft > 0 ? 1 : 0;
+    }
 
     /** The player clicked this station. */
     public abstract void click(Hand hand, StationContext ctx);
@@ -59,13 +74,20 @@ public abstract class Station {
         return bounds.y - 16;
     }
 
+    /** Squash the station for a moment: "that worked". */
+    protected void bump() {
+        bumpLeft = BUMP_SECONDS;
+    }
+
     /** Neutral/positive feedback above the station. */
     protected void say(StationContext ctx, String text) {
+        bump();
         ctx.popup(text, centerX(), popupY(), Palette.WHITE);
     }
 
-    /** "You can't do that" feedback above the station. */
+    /** "You can't do that" feedback above the station, with a low blip. */
     protected void complain(StationContext ctx, String text) {
+        ctx.play(Sfx.ERROR);
         ctx.popup(text, centerX(), popupY(), Palette.PINK);
     }
 }

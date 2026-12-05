@@ -1,10 +1,12 @@
 package com.frymaker.stations;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.entities.CookedFries;
 import com.frymaker.entities.CutFries;
 import com.frymaker.entities.Doneness;
 import com.frymaker.entities.Hand;
 import com.frymaker.ui.Art;
+import com.frymaker.ui.Effect;
 import com.frymaker.ui.Palette;
 import java.awt.Graphics2D;
 
@@ -18,7 +20,10 @@ public final class FryerBasket extends Station {
     /** The timer bar shows a little past "burnt" so the red zone is visible. */
     private static final double BAR_MAX_SECONDS = Doneness.BURNT_AT * 1.2;
 
+    private static final double STEAM_EVERY = 0.35;
+
     private boolean frying;
+    private double steamTimer;
     private double timeInOil;
 
     public FryerBasket(int x, int y) {
@@ -46,10 +51,20 @@ public final class FryerBasket extends Station {
         timeInOil += dt;
         if (crossed(before, timeInOil, Doneness.GOLDEN_AT)) {
             ctx.popup("Golden!", centerX(), popupY(), Palette.GREEN);
+            ctx.play(Sfx.DING);
         } else if (crossed(before, timeInOil, Doneness.WARNING_AT)) {
             ctx.popup("Hurry!", centerX(), popupY(), Palette.YELLOW);
+            ctx.play(Sfx.WARN);
         } else if (crossed(before, timeInOil, Doneness.BURNT_AT)) {
             ctx.popup("Burnt!", centerX(), popupY(), Palette.RED);
+            ctx.play(Sfx.BURNT);
+        }
+
+        // A wisp of steam every so often while frying.
+        steamTimer -= dt;
+        if (steamTimer <= 0) {
+            steamTimer = STEAM_EVERY;
+            ctx.effect(Effect.STEAM, centerX(), bounds.y + 6);
         }
     }
 
@@ -64,6 +79,8 @@ public final class FryerBasket extends Station {
                 hand.take();
                 frying = true;
                 timeInOil = 0;
+                ctx.play(Sfx.SIZZLE);
+                ctx.effect(Effect.OIL_SPLASH, centerX(), bounds.y + 10);
                 say(ctx, "Sizzle!");
             } else if (hand.isEmpty()) {
                 complain(ctx, "Add cut fries");
@@ -78,6 +95,7 @@ public final class FryerBasket extends Station {
         }
         Doneness d = doneness();
         hand.put(new CookedFries(d, false));
+        ctx.play(Sfx.PICKUP);
         frying = false;
         timeInOil = 0;
         if (d == Doneness.GOLDEN) {

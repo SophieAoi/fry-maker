@@ -1,11 +1,12 @@
 package com.frymaker.game;
 
-import com.frymaker.engine.Game;
-import com.frymaker.engine.Input;
-import com.frymaker.engine.Scene;
+import com.frymaker.audio.Sfx;
 import com.frymaker.customers.Customer;
 import com.frymaker.customers.CustomerQueue;
 import com.frymaker.customers.ServeOutcome;
+import com.frymaker.engine.Game;
+import com.frymaker.engine.Input;
+import com.frymaker.engine.Scene;
 import com.frymaker.entities.BoxSize;
 import com.frymaker.entities.Hand;
 import com.frymaker.stations.BoxSlot;
@@ -19,9 +20,11 @@ import com.frymaker.stations.StationContext;
 import com.frymaker.stations.TrashCan;
 import com.frymaker.ui.Art;
 import com.frymaker.ui.CustomerArt;
+import com.frymaker.ui.Effect;
 import com.frymaker.ui.Icons;
 import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
+import com.frymaker.ui.Particles;
 import com.frymaker.ui.Popups;
 import com.frymaker.ui.Text;
 import java.awt.Color;
@@ -54,11 +57,19 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     static final double LAST_CALL_SECONDS = 15;
 
     private static final Color PAUSE_DIM = new Color(0, 0, 0, 170);
+    /** The clock ticks audibly for the last few seconds. */
+    private static final int TICKING_SECONDS = 10;
+    private static final double SHAKE_SECONDS = 0.25;
+    private static final int SHAKE_PIXELS = 2;
+    /** How fast the money display counts up to the real total, in dollars per second. */
+    private static final double MONEY_COUNT_SPEED = 20;
 
     private final Game game;
+    private final Random random = new Random();
     private final Hand hand = new Hand();
     private final Popups popups = new Popups();
-    private final CustomerQueue customers = new CustomerQueue(new Random());
+    private final Particles particles = new Particles(random);
+    private final CustomerQueue customers = new CustomerQueue(random);
     private final ServeStation serveStation = new ServeStation(232, COUNTER_Y - 18, customers);
     private final List<Station> stations = List.of(
             new PotatoBin(8, STATION_Y),
@@ -81,6 +92,10 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     private int walkouts;
     private boolean paused;
     private Station hovered;
+    /** Money as shown in the HUD; counts up toward {@link #money}. */
+    private double shownMoney;
+    private double shakeLeft;
+    private int lastWholeSecond = (int) DAY_LENGTH_SECONDS;
 
     public GameScene(Game game) {
         this.game = game;
@@ -111,13 +126,24 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
             endDay();
             return;
         }
+        int wholeSecond = (int) Math.ceil(timeLeft);
+        if (wholeSecond != lastWholeSecond) {
+            lastWholeSecond = wholeSecond;
+            if (wholeSecond <= TICKING_SECONDS) {
+                play(Sfx.TICK);
+            }
+        }
 
         customers.setOpen(timeLeft > LAST_CALL_SECONDS);
         customers.update(dt, this);
         for (Station s : stations) {
             s.update(dt, this);
+            s.updateBump(dt);
         }
         popups.update(dt);
+        particles.update(dt);
+        shakeLeft = Math.max(0, shakeLeft - dt);
+        shownMoney = Math.min(money, shownMoney + MONEY_COUNT_SPEED * dt);
 
         hovered = in.isMouseInView() ? stationAt(in.mouseX(), in.mouseY()) : null;
         if (hovered != null && in.wasMousePressed(Input.MOUSE_LEFT)) {
@@ -152,26 +178,71 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         if (outcome.result().isSuccess()) {
             served++;
             money += outcome.payment();
+            play(Sfx.CASH);
+            particles.spawn(Effect.SPARKLE, serveStation.payPopupX(), serveStation.payPopupY() + 18);
             popups.add(outcome.result().reaction(), cx, CustomerArt.POPUP_Y, Palette.GREEN);
             popups.add("+$" + outcome.payment(), serveStation.payPopupX(), serveStation.payPopupY(),
-                    Palette.YELLOW);
+                    Palette.YELLOW, Text.MEDIUM);
         } else {
             refused++;
+            play(Sfx.WRONG);
+            shake();
             popups.add(outcome.result().reaction(), cx, CustomerArt.POPUP_Y, Palette.PINK);
         }
+    }
+
+    @Override
+    public void play(Sfx sfx) {
+        game.audio().play(sfx);
+    }
+
+    @Override
+    public void effect(Effect effect, int x, int y) {
+        particles.spawn(effect, x, y);
     }
 
     @Override
     public void walkedOut(Customer customer) {
         walkouts++;
         stars = Math.max(0, stars - 1);
+        play(Sfx.WALKOUT);
+        shake();
         popups.add("Too slow!", customer.centerX(), CustomerArt.POPUP_Y, Palette.RED);
+    }
+
+    @Override
+    public void arrived(Customer customer) {
+        play(Sfx.DOOR);
+    }
+
+    private void shake() {
+        shakeLeft = SHAKE_SECONDS;
     }
 
     // ---------------------------------------------------------------- rendering
 
     @Override
     public void render(Graphics2D g) {
+        // Everything in the room shakes; the HUD and status bar stay put.
+        Graphics2D world = (Graphics2D) g.create();
+        if (shakeLeft > 0) {
+            g.setColor(Palette.BLACK);
+            g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
+            world.translate(random.nextInt(-SHAKE_PIXELS, SHAKE_PIXELS + 1),
+                    random.nextInt(-SHAKE_PIXELS, SHAKE_PIXELS + 1));
+        }
+        renderWorld(world);
+        world.dispose();
+
+        renderStatusBar(g);
+        renderHeldItem(g);
+        renderHud(g);
+        if (paused) {
+            renderPause(g);
+        }
+    }
+
+    private void renderWorld(Graphics2D g) {
         renderRoom(g);
         renderMenuBoard(g);
         for (Customer c : customers.everyone()) {
@@ -179,7 +250,10 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         }
 
         for (Station s : stations) {
+            int bump = s.bumpOffset();
+            g.translate(0, bump); // squash down a pixel right after a successful click
             s.render(g, elapsed);
+            g.translate(0, -bump);
             s.renderLabel(g);
         }
         if (hovered != null) {
@@ -188,13 +262,8 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
             g.drawRect(r.x - 2, r.y - 2, r.width + 3, r.height + 3);
         }
 
-        renderStatusBar(g);
+        particles.render(g);
         popups.render(g);
-        renderHeldItem(g);
-        renderHud(g);
-        if (paused) {
-            renderPause(g);
-        }
     }
 
     private void renderRoom(Graphics2D g) {
@@ -255,7 +324,7 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         g.fillRect(0, HUD_HEIGHT - 1, Game.WIDTH, 1);
 
         // Text cap height is 7px, so y=4 centers it in the 16px bar.
-        Text.drawShadowed(g, "$" + money, 6, 4, Palette.YELLOW, Palette.BLACK, Text.MEDIUM);
+        Text.drawShadowed(g, "$" + (int) shownMoney, 6, 4, Palette.YELLOW, Palette.BLACK, Text.MEDIUM);
         Text.draw(g, "GOAL $" + DAY_GOAL, 40, 4, Palette.LAVENDER, Text.SMALL);
         Text.drawCentered(g, "DAY 1", Game.WIDTH / 2, 4, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
 
@@ -275,7 +344,10 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         g.setColor(PAUSE_DIM);
         g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
         Text.drawCentered(g, "PAUSED", Game.WIDTH / 2, 60, Palette.YELLOW, Palette.RED, Text.LARGE);
-        Text.drawCentered(g, "ESC resume   Q quit   E end day", Game.WIDTH / 2, 100, Palette.WHITE,
+        Text.drawCentered(g, "ESC resume   Q quit   E end day", Game.WIDTH / 2, 98, Palette.WHITE,
                 Palette.BLACK, Text.SMALL);
+        String sound = "M music " + (game.audio().isMusicOn() ? "on" : "off")
+                + "   N sound " + (game.audio().isSoundOn() ? "on" : "off");
+        Text.drawCentered(g, sound, Game.WIDTH / 2, 112, Palette.LAVENDER, Palette.BLACK, Text.SMALL);
     }
 }

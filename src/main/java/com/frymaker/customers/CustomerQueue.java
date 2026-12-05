@@ -26,9 +26,13 @@ public final class CustomerQueue {
     static final int ENTRY_X = -Customer.WIDTH - 4;
     static final int EXIT_X = 324;
 
-    /** Notified when a customer gives up waiting. */
+    /** Notified when customers come and go on their own. */
     public interface Listener {
+        /** A customer gave up waiting. */
         void walkedOut(Customer customer);
+
+        /** A new customer walked in. */
+        default void arrived(Customer customer) {}
     }
 
     private final RandomGenerator random;
@@ -50,7 +54,7 @@ public final class CustomerQueue {
         if (open && waiting.size() < MAX_WAITING) {
             untilNextArrival -= dt;
             if (untilNextArrival <= 0) {
-                arrive(Order.random(random));
+                listener.arrived(arrive(Order.random(random)));
                 untilNextArrival = MIN_ARRIVAL_GAP + random.nextDouble() * (MAX_ARRIVAL_GAP - MIN_ARRIVAL_GAP);
             }
         }

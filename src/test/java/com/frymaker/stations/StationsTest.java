@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.customers.CustomerQueue;
 import com.frymaker.customers.Order;
 import com.frymaker.customers.ServeResult;
@@ -16,6 +17,7 @@ import com.frymaker.entities.Doneness;
 import com.frymaker.entities.FryBox;
 import com.frymaker.entities.Hand;
 import com.frymaker.entities.Potato;
+import com.frymaker.ui.Effect;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 
@@ -161,8 +163,47 @@ class StationsTest {
         hand.put(new CutFries());
         fryer.click(hand, ctx);
         ctx.popups.clear();
+        ctx.sounds.clear();
         fryFor(fryer, 12, ctx);
         assertEquals(java.util.List.of("Golden!", "Hurry!", "Burnt!"), ctx.popups);
+        assertEquals(java.util.List.of(Sfx.DING, Sfx.WARN, Sfx.BURNT), ctx.sounds);
+    }
+
+    @Test
+    void fryingSizzlesSplashesAndSteams() {
+        FryerBasket fryer = new FryerBasket(0, 0);
+        hand.put(new CutFries());
+        fryer.click(hand, ctx);
+        assertEquals(java.util.List.of(Sfx.SIZZLE), ctx.sounds);
+        assertTrue(ctx.effects.contains(Effect.OIL_SPLASH));
+        fryFor(fryer, 2, ctx);
+        assertTrue(ctx.effects.contains(Effect.STEAM));
+    }
+
+    @Test
+    void choppingMakesNoiseAndBits() {
+        CuttingBoard board = new CuttingBoard(0, 0);
+        hand.put(new Potato());
+        board.click(hand, ctx);
+        board.click(hand, ctx);
+        assertEquals(Sfx.CHOP, ctx.sounds.getLast());
+        assertTrue(ctx.effects.contains(Effect.CHOP_BITS));
+    }
+
+    @Test
+    void mistakesPlayTheErrorBlip() {
+        new TrashCan(0, 0).click(hand, ctx); // nothing to toss
+        assertEquals(java.util.List.of(Sfx.ERROR), ctx.sounds);
+    }
+
+    @Test
+    void successfulClicksBumpTheStation() {
+        PotatoBin bin = new PotatoBin(0, 0);
+        assertEquals(0, bin.bumpOffset());
+        bin.click(hand, ctx);
+        assertEquals(1, bin.bumpOffset());
+        bin.updateBump(0.2);
+        assertEquals(0, bin.bumpOffset());
     }
 
     @Test

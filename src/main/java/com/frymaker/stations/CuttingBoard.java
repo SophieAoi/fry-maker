@@ -1,10 +1,12 @@
 package com.frymaker.stations;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.entities.CutFries;
 import com.frymaker.entities.Hand;
 import com.frymaker.entities.Item;
 import com.frymaker.entities.Potato;
 import com.frymaker.ui.Art;
+import com.frymaker.ui.Effect;
 import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
 import java.awt.Graphics2D;
@@ -39,6 +41,7 @@ public final class CuttingBoard extends Station {
                 if (hand.held() instanceof Potato) {
                     onBoard = hand.take();
                     chops = 0;
+                    ctx.play(Sfx.DROP);
                     say(ctx, "Click to chop");
                 } else if (hand.isEmpty()) {
                     complain(ctx, "Bring a potato");
@@ -52,6 +55,8 @@ public final class CuttingBoard extends Station {
                     return;
                 }
                 chops++;
+                ctx.play(Sfx.CHOP);
+                ctx.effect(Effect.CHOP_BITS, centerX(), bounds.y + 16);
                 if (chops >= CHOPS_NEEDED) {
                     onBoard = new CutFries();
                     say(ctx, "Chopped!");
@@ -63,6 +68,8 @@ public final class CuttingBoard extends Station {
                 if (hand.isEmpty()) {
                     hand.put(onBoard);
                     onBoard = null;
+                    ctx.play(Sfx.PICKUP);
+                    bump();
                 } else {
                     complain(ctx, "Hands full");
                 }

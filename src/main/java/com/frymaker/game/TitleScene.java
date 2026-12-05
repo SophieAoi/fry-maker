@@ -1,5 +1,6 @@
 package com.frymaker.game;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
@@ -31,6 +32,7 @@ public final class TitleScene implements Scene {
         Input in = game.input();
         boolean clicked = in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView();
         if (clicked || in.wasKeyPressed(KeyEvent.VK_ENTER) || in.wasKeyPressed(KeyEvent.VK_SPACE)) {
+            game.audio().play(Sfx.CLICK);
             game.scenes().change(new GameScene(game));
         }
     }

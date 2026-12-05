@@ -1,5 +1,6 @@
 package com.frymaker.game;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
@@ -26,6 +27,18 @@ public final class EndOfDayScene implements Scene {
     }
 
     @Override
+    public void enter() {
+        // Stop the music for a win or lose jingle; it comes back on the title screen.
+        game.audio().pauseMusic();
+        game.audio().play(result.reachedGoal() ? Sfx.DAY_WIN : Sfx.DAY_LOSE);
+    }
+
+    @Override
+    public void exit() {
+        game.audio().resumeMusic();
+    }
+
+    @Override
     public void update(double dt) {
         time += dt;
         if (time < INPUT_DELAY) {
@@ -34,6 +47,7 @@ public final class EndOfDayScene implements Scene {
         Input in = game.input();
         boolean clicked = in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView();
         if (clicked || in.wasKeyPressed(KeyEvent.VK_ENTER) || in.wasKeyPressed(KeyEvent.VK_SPACE)) {
+            game.audio().play(Sfx.CLICK);
             game.scenes().change(new TitleScene(game));
         }
     }

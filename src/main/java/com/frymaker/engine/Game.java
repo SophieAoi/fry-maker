@@ -1,5 +1,6 @@
 package com.frymaker.engine;
 
+import com.frymaker.audio.Audio;
 import com.frymaker.game.TitleScene;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
@@ -29,12 +30,18 @@ public final class Game {
     private final SceneManager scenes = new SceneManager();
     private final BufferedImage screen = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
     private final GameLoop loop = new GameLoop(UPDATES_PER_SECOND, this::update, this::render);
+    /** Silent until start() loads the real sounds, so scenes can be built in tests. */
+    private Audio audio = Audio.silent();
     private Window window;
     private boolean debugOverlay;
+    private String notice;
+    private double noticeTime;
 
-    /** Opens the window and starts the loop on the title screen. */
+    /** Opens the window, loads sounds and starts the loop on the title screen. */
     public void start() throws InterruptedException, InvocationTargetException {
         SwingUtilities.invokeAndWait(() -> window = new Window(TITLE, WIDTH, HEIGHT, DEFAULT_SCALE, input));
+        audio = Audio.load();
+        audio.resumeMusic();
         scenes.change(new TitleScene(this));
         loop.start();
     }
@@ -47,12 +54,28 @@ public final class Game {
         return scenes;
     }
 
+    public Audio audio() {
+        return audio;
+    }
+
     private void update(double dt) {
         input.poll();
         if (input.wasKeyPressed(KeyEvent.VK_F3)) {
             debugOverlay = !debugOverlay;
         }
+        if (input.wasKeyPressed(KeyEvent.VK_M)) {
+            showNotice(audio.toggleMusic() ? "Music on" : "Music off");
+        }
+        if (input.wasKeyPressed(KeyEvent.VK_N)) {
+            showNotice(audio.toggleSound() ? "Sound on" : "Sound off");
+        }
+        noticeTime = Math.max(0, noticeTime - dt);
         scenes.update(dt);
+    }
+
+    private void showNotice(String text) {
+        notice = text;
+        noticeTime = 1.2;
     }
 
     private void render() {
@@ -60,6 +83,9 @@ public final class Game {
         try {
             preparePixelGraphics(g);
             scenes.render(g);
+            if (noticeTime > 0) {
+                renderNotice(g);
+            }
             if (debugOverlay) {
                 renderDebug(g);
             }
@@ -67,6 +93,14 @@ public final class Game {
             g.dispose();
         }
         window.present(screen);
+    }
+
+    /** Small "Music off" style tag in the top-left corner, shown over any scene. */
+    private void renderNotice(Graphics2D g) {
+        int w = Text.width(g, notice, Text.SMALL) + 8;
+        g.setColor(Palette.BLACK);
+        g.fillRect(4, 20, w, 13);
+        Text.draw(g, notice, 8, 23, Palette.WHITE, Text.SMALL);
     }
 
     /** Turns off all smoothing so shapes and text land on whole pixels. */

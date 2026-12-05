@@ -1,5 +1,6 @@
 package com.frymaker.stations;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.entities.Hand;
 import com.frymaker.entities.Potato;
 import com.frymaker.ui.Art;
@@ -17,8 +18,11 @@ public final class PotatoBin extends Station {
     public void click(Hand hand, StationContext ctx) {
         if (hand.isEmpty()) {
             hand.put(new Potato());
+            ctx.play(Sfx.PICKUP);
+            bump();
         } else if (hand.held() instanceof Potato) {
             hand.take();
+            ctx.play(Sfx.DROP);
             say(ctx, "Put back");
         } else {
             complain(ctx, "Hands full");

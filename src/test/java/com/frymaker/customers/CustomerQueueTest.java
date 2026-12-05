@@ -76,6 +76,20 @@ class CustomerQueueTest {
     }
 
     @Test
+    void listenerHearsAboutArrivals() {
+        CustomerQueue q = new CustomerQueue(new Random(42));
+        List<Customer> arrivals = new ArrayList<>();
+        CustomerQueue.Listener listener = new CustomerQueue.Listener() {
+            @Override public void walkedOut(Customer c) {}
+            @Override public void arrived(Customer c) { arrivals.add(c); }
+        };
+        for (int i = 0; i < 3 * 60; i++) {
+            q.update(TICK, listener);
+        }
+        assertEquals(1, arrivals.size());
+    }
+
+    @Test
     void closedQueueGetsNoArrivals() {
         CustomerQueue q = closedQueue();
         run(q, 60);

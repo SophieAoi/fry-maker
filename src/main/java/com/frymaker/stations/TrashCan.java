@@ -1,7 +1,9 @@
 package com.frymaker.stations;
 
+import com.frymaker.audio.Sfx;
 import com.frymaker.entities.Hand;
 import com.frymaker.ui.Art;
+import com.frymaker.ui.Effect;
 import java.awt.Graphics2D;
 
 /** Throws away whatever you're holding. */
@@ -18,6 +20,8 @@ public final class TrashCan extends Station {
             return;
         }
         hand.take();
+        ctx.play(Sfx.TRASH);
+        ctx.effect(Effect.CRUMBS, centerX(), bounds.y + 6);
         say(ctx, "Tossed");
     }
 

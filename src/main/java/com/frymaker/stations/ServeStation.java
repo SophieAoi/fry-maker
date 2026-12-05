@@ -39,6 +39,7 @@ public final class ServeStation extends Station {
                     return;
                 }
                 hand.take();
+                bump();
                 ctx.served(customers.serve(box));
             }
             case null -> complain(ctx, "Bring a fry box");
