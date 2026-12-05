@@ -110,7 +110,7 @@ any fries --box--> BOXED(size, salted, cookState)
 | Outlines | 1px, dark navy `#1D2B53` (not pure black) |
 | Light source | Top-left |
 | Anti-aliasing | None. Hand-place every pixel |
-| Font | 8x8 bitmap pixel font (Phase 4) |
+| Font | 5x9 proportional bitmap font (`art/sprites/font.txt`), caps 7px tall |
 
 ### Key palette uses
 
@@ -128,17 +128,28 @@ any fries --box--> BOXED(size, salted, cookState)
 
 | Asset | Size | Frames |
 |---|---|---|
-| Items (potato, fries states, boxes) | 16x16 | 1 each |
-| Stations | 32x32 (salt 16x32) | fryer: 4-frame bubble loop |
-| Customers | 24x40 | idle 2, happy 2, angry 2, walk 4 |
-| UI icons (coin, star, bubble) | 8x8 / 16x16 | 1 |
-| Kitchen background | 320x180 | 1 |
+| Items (potato, fries, salt) | 16x16 | 1 |
+| Boxes, fries in box, salt on box | 16x16 | 3 (S, M, L) |
+| Stations | bin 32x32, board 40x32, fryer 36x32, salt 20x32, trash 24x32, bell 40x20 | 1 |
+| Fryer oil | 28x9 | 4 (calm + 3 bubbling) |
+| Customer body | 24x38 | 3 (stand, walk A, walk B) |
+| Customer faces | 12x7 | 4 (neutral, happy, worried, angry) |
+| Icons | star 7x7, salt 6x9 | 2 each |
+| Room tiles | wall 32x64, floor 32x32, counter 16x8 | 1 |
 
-### File naming
+### How sprites are made
 
-`src/main/resources/sprites/<category>_<name>[_<anim>].png`. Animated sprites are horizontal strips with equal-width frames.
+Each sprite is a text file in `art/sprites/`, one character per pixel using the palette's
+hex digits (`0`-`f`, `.` = transparent). `./gradlew sprites` converts them into PNG strips in
+`src/main/resources/sprites/` plus an `index.properties` with frame sizes. See `art/README.md`.
 
-Examples: `item_fries_golden.png`, `station_fryer_bubble.png` (4 frames x 32px = 128x32), `customer_cat_walk.png`.
+Some art is recolored in code instead of drawn several times:
+
+- **Fries** are drawn once in golden colors. Raw, soggy and burnt versions swap yellow/orange
+  for other palette colors.
+- **Customers** are drawn in key colors (shirt blue/lavender, skin peach/pink, hair black) that
+  are swapped per customer: 6 shirts x 3 skin tones x 5 hair colors.
+- **Fryer warning**: the fryer's navy outline is swapped to yellow and flashed.
 
 ## 9. Technical Decisions
 

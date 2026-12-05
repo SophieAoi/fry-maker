@@ -3,13 +3,20 @@ package com.frymaker.game;
 import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
+import com.frymaker.entities.BoxSize;
+import com.frymaker.entities.Doneness;
+import com.frymaker.ui.Art;
+import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-/** Title screen: logo, a bobbing fry box, and "click to start". */
+/** Title screen: logo, a big bobbing box of fries, and "click to start". */
 public final class TitleScene implements Scene {
+
+    private static final int BOX_SCALE = 4;
+    private static final int COUNTER_Y = 132;
 
     private final Game game;
     private double time;
@@ -30,48 +37,45 @@ public final class TitleScene implements Scene {
 
     @Override
     public void render(Graphics2D g) {
-        // Background: navy with a darker band at the bottom.
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
+        // The shop: plain wallpaper up top, one row of wall tiles, a counter, and floor below.
+        int wallTop = COUNTER_Y - Art.WALL.height();
+        g.setColor(Palette.LAVENDER);
+        g.fillRect(0, 0, Game.WIDTH, wallTop);
         g.setColor(Palette.DARK_PURPLE);
-        g.fillRect(0, 150, Game.WIDTH, 30);
+        for (int x = 8; x < Game.WIDTH; x += Art.WALL.width()) {
+            g.fillRect(x, 0, 2, wallTop);
+        }
+        for (int x = 0; x < Game.WIDTH; x += Art.WALL.width()) {
+            Art.WALL.draw(g, x, wallTop);
+        }
+        for (int x = 0; x < Game.WIDTH; x += Art.FLOOR.width()) {
+            Art.FLOOR.draw(g, x, COUNTER_Y + Art.COUNTER.height());
+        }
+        for (int x = 0; x < Game.WIDTH; x += Art.COUNTER.width()) {
+            Art.COUNTER.draw(g, x, COUNTER_Y);
+        }
 
-        Text.drawCentered(g, "FRY MAKER", Game.WIDTH / 2, 22, Palette.YELLOW, Palette.RED, Text.LARGE);
+        // Logo on a dark banner.
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(0, 10, Game.WIDTH, 34);
+        g.setColor(Palette.BLACK);
+        g.fillRect(0, 44, Game.WIDTH, 1);
+        Text.drawCentered(g, "FRY MAKER", Game.WIDTH / 2, 15, Palette.YELLOW, Palette.RED, Text.LARGE);
 
+        // A big golden, salted large box sitting on the counter, bobbing gently.
         int bob = (int) Math.round(Math.sin(time * 3) * 2);
-        drawFryBox(g, Game.WIDTH / 2 - 12, 70 + bob);
+        int size = ItemArt.SIZE * BOX_SCALE;
+        ItemArt.box(g, Game.WIDTH / 2 - size / 2, COUNTER_Y - size + 4 + bob,
+                BoxSize.LARGE, Doneness.GOLDEN, true, BOX_SCALE);
 
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(Game.WIDTH / 2 - 52, 150, 104, 15);
         if ((int) (time * 2) % 2 == 0) {
-            Text.drawCentered(g, "CLICK TO START", Game.WIDTH / 2, 126, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
+            Text.drawCentered(g, "CLICK TO START", Game.WIDTH / 2, 154, Palette.WHITE, null, Text.MEDIUM);
         }
 
         String version = "v" + Game.VERSION;
-        Text.draw(g, version, Game.WIDTH - Text.width(g, version, Text.SMALL) - 3, Game.HEIGHT - 11,
-                Palette.LAVENDER, Text.SMALL);
-    }
-
-    /** A 24x32 placeholder fry box drawn with rectangles (real sprite in Phase 4). */
-    static void drawFryBox(Graphics2D g, int x, int y) {
-        // Fries sticking out: alternating heights, yellow with an orange shade pixel column.
-        int[] heights = {12, 15, 11, 14, 13, 16, 12};
-        for (int i = 0; i < heights.length; i++) {
-            int fx = x + 2 + i * 3;
-            int fy = y + 16 - heights[i];
-            g.setColor(Palette.DARK_NAVY);
-            g.fillRect(fx - 1, fy - 1, 4, heights[i] + 1);
-            g.setColor(Palette.YELLOW);
-            g.fillRect(fx, fy, 2, heights[i]);
-            g.setColor(Palette.ORANGE);
-            g.fillRect(fx + 1, fy + 1, 1, heights[i] - 1);
-        }
-        // Box: red with a white stripe, navy outline, slightly wider at the top.
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x - 1, y + 13, 26, 20);
-        g.setColor(Palette.RED);
-        g.fillRect(x, y + 14, 24, 18);
-        g.setColor(Palette.WHITE);
-        g.fillRect(x, y + 20, 24, 3);
-        g.setColor(Palette.DARK_PURPLE);
-        g.fillRect(x + 20, y + 14, 4, 18);
+        Text.drawShadowed(g, version, Game.WIDTH - Text.width(g, version, Text.SMALL) - 4, Game.HEIGHT - 10,
+                Palette.LAVENDER, Palette.DARK_NAVY, Text.SMALL);
     }
 }

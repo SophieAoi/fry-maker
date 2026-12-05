@@ -1,0 +1,18 @@
+size 32x64
+// Back wall behind the customers: wallpaper, a chair rail and purple wainscoting.
+11111111111111111111111111111111
+22222222222222222222222222222222
+dddddddd22dddddddddddddddddddddd *8
+dddddddd22ddddddddddeddddddddddd
+dddddddd22dddddddddddddddddddddd *7
+ddddeddd22dddddddddddddddddddddd
+dddddddd22dddddddddddddddddddddd *7
+dddddddd22ddddddddddeddddddddddd
+dddddddd22dddddddddddddddddddddd *7
+ddddeddd22dddddddddddddddddddddd
+dddddddd22dddddddddddddddddddddd *6
+11111111111111111111111111111111
+99999999999999999999999999999999
+44444444444444444444444444444444
+11111111111111111111111111111111
+22222221222222222222222122222222 *19

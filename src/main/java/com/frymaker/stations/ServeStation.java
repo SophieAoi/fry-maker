@@ -3,6 +3,7 @@ package com.frymaker.stations;
 import com.frymaker.customers.CustomerQueue;
 import com.frymaker.entities.FryBox;
 import com.frymaker.entities.Hand;
+import com.frymaker.ui.Art;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
 import java.awt.Graphics2D;
@@ -47,20 +48,9 @@ public final class ServeStation extends Station {
 
     @Override
     public void render(Graphics2D g, double time) {
-        int x = bounds.x;
-        int y = bounds.y;
-        // Tray with the label printed on it, since there's no room below the counter.
-        panel(g, x, y + 8, 40, 12, Palette.RED);
-        Text.drawCentered(g, label(), centerX(), y + 9, Palette.WHITE, null, Text.SMALL);
-        // Bell.
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + 15, y, 10, 9);
-        g.setColor(Palette.YELLOW);
-        g.fillRect(x + 16, y + 2, 8, 6);
-        g.setColor(Palette.ORANGE);
-        g.fillRect(x + 21, y + 3, 2, 5);
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + 19, y - 1, 2, 2);
+        // Bell on a tray, with the label printed on the tray (there's no room below the counter).
+        Art.BELL.draw(g, bounds.x, bounds.y);
+        Text.drawCentered(g, label(), centerX(), bounds.y + 11, Palette.WHITE, Palette.DARK_PURPLE, Text.SMALL);
     }
 
     @Override

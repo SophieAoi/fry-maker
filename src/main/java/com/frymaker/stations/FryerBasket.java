@@ -4,7 +4,7 @@ import com.frymaker.entities.CookedFries;
 import com.frymaker.entities.CutFries;
 import com.frymaker.entities.Doneness;
 import com.frymaker.entities.Hand;
-import com.frymaker.ui.ItemArt;
+import com.frymaker.ui.Art;
 import com.frymaker.ui.Palette;
 import java.awt.Graphics2D;
 
@@ -99,54 +99,26 @@ public final class FryerBasket extends Station {
         boolean blinkOn = (int) (time * 6) % 2 == 0;
 
         // Steel body; outline flashes yellow in the warning window.
-        g.setColor(warning && blinkOn ? Palette.YELLOW : Palette.DARK_NAVY);
-        g.fillRect(x, y + 7, w, 25);
-        g.setColor(Palette.LIGHT_GREY);
-        g.fillRect(x + 1, y + 8, w - 2, 23);
-        g.setColor(Palette.DARK_GREY);
-        g.fillRect(x + 1, y + 22, w - 2, 9);
+        (warning && blinkOn ? Art.FRYER_WARNING : Art.FRYER).draw(g, x, y);
         // Power light.
         g.setColor(frying ? Palette.RED : Palette.DARK_NAVY);
         g.fillRect(x + 4, y + 25, 3, 3);
 
-        // Oil well.
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + 3, y + 9, w - 6, 11);
-        g.setColor(Palette.ORANGE);
-        g.fillRect(x + 4, y + 10, w - 8, 9);
-
         if (frying) {
-            // Fries poking out of the oil, colored by doneness.
-            Doneness d = doneness();
-            for (int i = 0; i < 4; i++) {
-                int fx = x + 9 + i * 5;
-                int top = y + 6 + (i % 2);
-                g.setColor(Palette.DARK_NAVY);
-                g.fillRect(fx - 1, top - 1, 4, 6);
-                g.setColor(ItemArt.light(d));
-                g.fillRect(fx, top, 2, 5);
-                g.setColor(ItemArt.shade(d));
-                g.fillRect(fx + 1, top + 1, 1, 4);
-            }
-            // Bubbles.
-            g.setColor(Palette.YELLOW);
-            for (int i = 0; i < 4; i++) {
-                int bx = x + 5 + (i * 7 + (int) (time * 9)) % (w - 10);
-                int by = y + 11 + (i * 3 + (int) (time * 5)) % 7;
-                g.fillRect(bx, by, 1, 1);
-            }
+            // Fries poke up out of the oil, colored by doneness; the oil is drawn over their bottoms.
+            Art.fryerFries(doneness()).draw(g, x + 8, y + 4);
+            Art.FRYER_OIL.draw(g, 1 + (int) (time * 6) % 3, x + 4, y + 10);
             // Smoke once burnt.
-            if (d == Doneness.BURNT) {
+            if (doneness() == Doneness.BURNT) {
                 for (int i = 0; i < 3; i++) {
                     int rise = (int) ((time * 8 + i * 4) % 12);
                     g.setColor(i % 2 == 0 ? Palette.DARK_GREY : Palette.LIGHT_GREY);
-                    g.fillRect(x + 10 + i * 7, y + 4 - rise, 2, 2);
+                    g.fillRect(x + 10 + i * 7, y + 2 - rise, 2, 2);
                 }
             }
+        } else {
+            Art.FRYER_OIL.draw(g, 0, x + 4, y + 10);
         }
-        // Basket handle.
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + w - 6, y + 2, 2, 8);
     }
 
     /** Thin bar above the fryer: grey = soggy, green zone = golden, red = burnt. */

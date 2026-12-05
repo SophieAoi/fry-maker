@@ -1,0 +1,13 @@
+size 16x16
+// A loose pile of fries, drawn in GOLDEN colors (a = light, 9 = shade).
+// The game recolors this for raw, soggy and burnt fries.
+................ *2
+..........1111..
+....1111..1aa1..
+....1aa1111a91..
+.1111a91aa1a91..
+.1a91a91a91a91.. *6
+.1a9111111111111
+.1a91aaaaaaaaaa1
+.111199999999991
+....111111111111

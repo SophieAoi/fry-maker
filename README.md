@@ -40,8 +40,9 @@ Other keys:
 ## Where things are
 
 - `src/main/java/com/frymaker/` has the game code
-- `src/main/resources/` is for sprites, sounds and fonts
-- `art/` has the source art and the color palette
+- `src/main/resources/sprites/` has the sprite PNGs the game loads
+- `art/sprites/` has the sprites drawn as text, one character per pixel.
+  Run `./gradlew sprites` after editing them (more in `art/README.md`)
 - `docs/DESIGN.md` has the design notes (rules, timings, art specs)
 
 ## To do
@@ -50,7 +51,7 @@ Other keys:
 - [x] Window, game loop and pixel scaling
 - [x] Stations and cooking
 - [x] Customers with orders and patience
-- [ ] Real pixel art and animations
+- [x] Real pixel art and animations
 - [ ] Sound and effects
 - [ ] More days, upgrades and new menu items
 - [ ] Polish and release

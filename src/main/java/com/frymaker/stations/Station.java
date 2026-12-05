@@ -41,10 +41,13 @@ public abstract class Station {
     /** Draw the station within {@link #bounds}. */
     public abstract void render(Graphics2D g, double time);
 
-    /** Draws the name tag under the station. */
+    /** Draws a small navy name tag under the station. */
     public void renderLabel(Graphics2D g) {
-        Text.drawCentered(g, label, centerX(), bounds.y + bounds.height + 2, Palette.WHITE, Palette.DARK_NAVY,
-                Text.SMALL);
+        int w = Text.width(g, label, Text.SMALL) + 4;
+        int y = bounds.y + bounds.height + 2;
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(centerX() - w / 2, y, w, 9);
+        Text.drawCentered(g, label, centerX(), y + 1, Palette.WHITE, null, Text.SMALL);
     }
 
     protected int centerX() {
@@ -64,13 +67,5 @@ public abstract class Station {
     /** "You can't do that" feedback above the station. */
     protected void complain(StationContext ctx, String text) {
         ctx.popup(text, centerX(), popupY(), Palette.PINK);
-    }
-
-    /** Navy outline + fill, the base of most placeholder station art. */
-    protected static void panel(Graphics2D g, int x, int y, int w, int h, java.awt.Color fill) {
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x, y, w, h);
-        g.setColor(fill);
-        g.fillRect(x + 1, y + 1, w - 2, h - 2);
     }
 }

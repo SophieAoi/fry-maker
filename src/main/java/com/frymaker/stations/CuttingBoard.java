@@ -4,6 +4,7 @@ import com.frymaker.entities.CutFries;
 import com.frymaker.entities.Hand;
 import com.frymaker.entities.Item;
 import com.frymaker.entities.Potato;
+import com.frymaker.ui.Art;
 import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
 import java.awt.Graphics2D;
@@ -73,15 +74,7 @@ public final class CuttingBoard extends Station {
     public void render(Graphics2D g, double time) {
         int x = bounds.x;
         int y = bounds.y;
-        // Wooden board.
-        panel(g, x, y + 8, 40, 22, Palette.BROWN);
-        g.setColor(Palette.ORANGE);
-        g.fillRect(x + 1, y + 9, 38, 1);
-        g.setColor(Palette.DARK_PURPLE);
-        g.fillRect(x + 4, y + 16, 10, 1);
-        g.fillRect(x + 24, y + 23, 12, 1);
-        g.fillRect(x + 35, y + 12, 2, 2); // hanging hole
-
+        Art.BOARD.draw(g, x, y);
         if (onBoard != null) {
             ItemArt.draw(g, onBoard, x + 12, y + 8);
         }

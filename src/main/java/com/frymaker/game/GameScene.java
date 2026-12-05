@@ -17,6 +17,7 @@ import com.frymaker.stations.ServeStation;
 import com.frymaker.stations.Station;
 import com.frymaker.stations.StationContext;
 import com.frymaker.stations.TrashCan;
+import com.frymaker.ui.Art;
 import com.frymaker.ui.CustomerArt;
 import com.frymaker.ui.Icons;
 import com.frymaker.ui.ItemArt;
@@ -197,46 +198,31 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     }
 
     private void renderRoom(Graphics2D g) {
-        // Back wall (customers line up in front of it).
-        g.setColor(Palette.LAVENDER);
-        g.fillRect(0, HUD_HEIGHT, Game.WIDTH, COUNTER_Y - HUD_HEIGHT);
-        g.setColor(Palette.DARK_PURPLE);
-        for (int x = 8; x < Game.WIDTH; x += 32) {
-            g.fillRect(x, HUD_HEIGHT, 2, COUNTER_Y - HUD_HEIGHT);
+        // Back wall (customers line up in front of it), kitchen floor, then the counter.
+        for (int x = 0; x < Game.WIDTH; x += Art.WALL.width()) {
+            Art.WALL.draw(g, x, HUD_HEIGHT);
         }
-
-        // Kitchen floor: 16x16 checker tiles.
-        for (int y = KITCHEN_Y; y < STATUS_BAR_Y; y += 16) {
-            for (int x = 0; x < Game.WIDTH; x += 16) {
-                boolean dark = ((x + y) / 16) % 2 == 0;
-                g.setColor(dark ? Palette.LIGHT_GREY : Palette.WHITE);
-                g.fillRect(x, y, 16, Math.min(16, STATUS_BAR_Y - y));
+        for (int y = KITCHEN_Y; y < STATUS_BAR_Y; y += Art.FLOOR.height()) {
+            for (int x = 0; x < Game.WIDTH; x += Art.FLOOR.width()) {
+                Art.FLOOR.draw(g, x, y);
             }
         }
-
-        // Counter: wood top with a highlight line and a dark lip.
-        g.setColor(Palette.BROWN);
-        g.fillRect(0, COUNTER_Y, Game.WIDTH, COUNTER_HEIGHT);
-        g.setColor(Palette.ORANGE);
-        g.fillRect(0, COUNTER_Y, Game.WIDTH, 1);
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(0, KITCHEN_Y - 1, Game.WIDTH, 1);
+        for (int x = 0; x < Game.WIDTH; x += Art.COUNTER.width()) {
+            Art.COUNTER.draw(g, x, COUNTER_Y);
+        }
     }
 
     private void renderMenuBoard(Graphics2D g) {
         int x = 8;
         int y = 22;
-        g.setColor(Palette.BROWN);
-        g.fillRect(x, y, 64, 52);
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + 2, y + 2, 60, 48);
-        Text.drawCentered(g, "MENU", x + 32, y + 3, Palette.YELLOW, null, Text.SMALL);
-        int row = y + 15;
+        Art.MENU_BOARD.draw(g, x, y);
+        Text.drawCentered(g, "MENU", x + 32, y + 6, Palette.YELLOW, null, Text.MEDIUM);
+        int row = y + 19;
         for (BoxSize size : BoxSize.values()) {
-            Text.draw(g, size.letter() + " fries", x + 6, row, Palette.WHITE, Text.SMALL);
+            Text.draw(g, size.letter() + " fries", x + 7, row, Palette.WHITE, Text.SMALL);
             String price = "$" + size.price();
-            Text.draw(g, price, x + 58 - Text.width(g, price, Text.SMALL), row, Palette.GREEN, Text.SMALL);
-            row += 11;
+            Text.draw(g, price, x + 57 - Text.width(g, price, Text.SMALL), row, Palette.YELLOW, Text.SMALL);
+            row += 10;
         }
     }
 
@@ -246,7 +232,7 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         String text = hand.isEmpty()
                 ? "Hands empty - click the BIN for a potato"
                 : "Holding: " + hand.held().describe();
-        Text.draw(g, text, 6, STATUS_BAR_Y + 3, hand.isEmpty() ? Palette.LAVENDER : Palette.WHITE, Text.SMALL);
+        Text.draw(g, text, 6, STATUS_BAR_Y + 5, hand.isEmpty() ? Palette.LAVENDER : Palette.WHITE, Text.SMALL);
     }
 
     private void renderHeldItem(Graphics2D g) {
@@ -268,19 +254,20 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         g.setColor(Palette.BLACK);
         g.fillRect(0, HUD_HEIGHT - 1, Game.WIDTH, 1);
 
-        Text.drawShadowed(g, "$" + money, 6, 2, Palette.YELLOW, Palette.BLACK, Text.MEDIUM);
+        // Text cap height is 7px, so y=4 centers it in the 16px bar.
+        Text.drawShadowed(g, "$" + money, 6, 4, Palette.YELLOW, Palette.BLACK, Text.MEDIUM);
         Text.draw(g, "GOAL $" + DAY_GOAL, 40, 4, Palette.LAVENDER, Text.SMALL);
-        Text.drawCentered(g, "DAY 1", Game.WIDTH / 2, 2, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
+        Text.drawCentered(g, "DAY 1", Game.WIDTH / 2, 4, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
 
         int secs = (int) Math.ceil(timeLeft);
         String clock = String.format("%d:%02d", secs / 60, secs % 60);
         Color clockColor = timeLeft <= 30 && (int) (timeLeft * 4) % 2 == 0 ? Palette.RED : Palette.WHITE;
         int clockX = Game.WIDTH - Text.width(g, clock, Text.MEDIUM) - 6;
-        Text.drawShadowed(g, clock, clockX, 2, clockColor, Palette.BLACK, Text.MEDIUM);
+        Text.drawShadowed(g, clock, clockX, 4, clockColor, Palette.BLACK, Text.MEDIUM);
 
         // Reputation stars, left of the clock.
         for (int i = 0; i < DayResult.MAX_STARS; i++) {
-            Icons.star(g, clockX - 34 + i * 9, 4, i < stars);
+            Icons.star(g, clockX - 32 + i * 9, 4, i < stars);
         }
     }
 

@@ -1,0 +1,19 @@
+size 6x9
+// Salt shaker for order bubbles. Frames: salt please, no salt.
+@frame salt
+.1111.
+.1661.
+111111
+177771 *3
+176771
+177771
+111111
+
+@frame no_salt
+.11118
+.1668.
+111181
+177871 *2
+178771 *2
+187771
+811111

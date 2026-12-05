@@ -1,14 +1,20 @@
 package com.frymaker.ui;
 
 import com.frymaker.customers.Customer;
+import com.frymaker.engine.Sprite;
 import com.frymaker.entities.Doneness;
 import com.frymaker.entities.FryBox;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Placeholder customer art (24x38) plus the order bubble above their head.
- * Phase 4 swaps the body for sprites; the bubble can stay code-drawn.
+ * Draws customers (art/sprites/customer.txt) plus the order bubble above their head.
+ *
+ * The customer sprite is drawn in "key" colors that get swapped per customer, so one
+ * drawing makes many different-looking people: shirt (blue + lavender), skin (peach +
+ * pink) and hair (black).
  */
 public final class CustomerArt {
 
@@ -20,85 +26,70 @@ public final class CustomerArt {
     private static final int BUBBLE_Y = 18;
     private static final int BUBBLE_W = 34;
     private static final int BUBBLE_H = 22;
+    /** Where customer_face goes on the head. */
+    private static final int FACE_X = 6;
+    private static final int FACE_Y = 4;
 
-    private static final Color[] SHIRTS = {
-        Palette.BLUE, Palette.GREEN, Palette.PINK, Palette.ORANGE, Palette.DARK_GREEN, Palette.RED,
+    /** Shirt color + shade pairs. */
+    private static final Color[][] SHIRTS = {
+        {Palette.BLUE, Palette.LAVENDER},
+        {Palette.GREEN, Palette.DARK_GREEN},
+        {Palette.PINK, Palette.DARK_PURPLE},
+        {Palette.ORANGE, Palette.BROWN},
+        {Palette.RED, Palette.DARK_PURPLE},
+        {Palette.YELLOW, Palette.ORANGE},
     };
-    private static final Color[] SKIN = {Palette.PEACH, Palette.BROWN};
-    private static final Color[] HAIR = {Palette.BLACK, Palette.DARK_NAVY, Palette.YELLOW, Palette.DARK_PURPLE};
+    /** Skin color + shade pairs. */
+    private static final Color[][] SKIN = {
+        {Palette.PEACH, Palette.PINK},
+        {Palette.ORANGE, Palette.BROWN},
+        {Palette.BROWN, Palette.DARK_PURPLE},
+    };
+    private static final Color[] HAIR = {
+        Palette.BLACK, Palette.BROWN, Palette.YELLOW, Palette.DARK_PURPLE, Palette.DARK_GREY,
+    };
+    private static final int LOOKS = SHIRTS.length * SKIN.length * HAIR.length;
 
-    private enum Mood { NEUTRAL, WORRIED, HAPPY, ANGRY }
+    /** Order must match the frames in customer_face.txt. */
+    private enum Mood { NEUTRAL, HAPPY, WORRIED, ANGRY }
+
+    private static final Map<Integer, Sprite> BODIES = new ConcurrentHashMap<>();
 
     private CustomerArt() {}
 
     public static void draw(Graphics2D g, Customer c, double time) {
         int x = (int) Math.round(c.x());
-        boolean walking = c.isWalking();
-        int step = walking ? (int) (time * 8) % 2 : 0;
-        int y = TOP_Y - step; // little bounce while walking
+        // Stand still, or alternate the two walking frames and bob up on one of them.
+        int frame = c.isWalking() ? 1 + (int) (time * 6) % 2 : 0;
+        int y = TOP_Y - (frame == 1 ? 1 : 0);
 
-        int look = c.look();
-        Color shirt = SHIRTS[look % SHIRTS.length];
-        Color skin = SKIN[(look / SHIRTS.length) % SKIN.length];
-        Color hair = HAIR[(look / (SHIRTS.length * SKIN.length)) % HAIR.length];
         Mood mood = switch (c.state()) {
             case LEAVING_HAPPY -> Mood.HAPPY;
             case LEAVING_ANGRY -> Mood.ANGRY;
             case WAITING -> c.patienceFraction() < 0.25 ? Mood.WORRIED : Mood.NEUTRAL;
         };
 
-        // Legs (alternate while walking).
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + 7, y + 28, 4, 10 + step);
-        g.fillRect(x + 13, y + 28, 4, 10 + (walking ? 1 - step : 0));
-
-        // Body + arms.
-        g.fillRect(x + 3, y + 13, 18, 16);
-        g.setColor(shirt);
-        g.fillRect(x + 4, y + 14, 16, 14);
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + 7, y + 14, 1, 10);
-        g.fillRect(x + 16, y + 14, 1, 10);
-
-        // Head.
-        g.fillRect(x + 5, y, 14, 14);
-        g.setColor(skin);
-        g.fillRect(x + 6, y + 1, 12, 12);
-        g.setColor(hair);
-        g.fillRect(x + 6, y + 1, 12, 3);
-        g.fillRect(x + 6, y + 4, 2, 3);
-        g.fillRect(x + 16, y + 4, 2, 3);
-
-        // Face.
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(x + 9, y + 6, 1, 2);
-        g.fillRect(x + 14, y + 6, 1, 2);
-        switch (mood) {
-            case NEUTRAL -> g.fillRect(x + 10, y + 10, 4, 1);
-            case HAPPY -> {
-                g.fillRect(x + 9, y + 9, 1, 1);
-                g.fillRect(x + 10, y + 10, 4, 1);
-                g.fillRect(x + 14, y + 9, 1, 1);
-            }
-            case WORRIED -> {
-                g.fillRect(x + 11, y + 10, 2, 2);
-                g.setColor(Palette.BLUE); // sweat drop
-                g.fillRect(x + 18, y + 3, 1, 1);
-                g.fillRect(x + 18, y + 4, 2, 2);
-            }
-            case ANGRY -> {
-                g.fillRect(x + 9, y + 11, 1, 1);
-                g.fillRect(x + 10, y + 10, 4, 1);
-                g.fillRect(x + 14, y + 11, 1, 1);
-                g.setColor(Palette.RED);
-                g.fillRect(x + 8, y + 5, 3, 1); // brows
-                g.fillRect(x + 13, y + 5, 3, 1);
-            }
-        }
+        body(c.look()).draw(g, frame, x, y);
+        Art.CUSTOMER_FACE.draw(g, mood.ordinal(), x + FACE_X, y + FACE_Y);
 
         if (c.isWaiting()) {
             drawBubble(g, c, x);
         }
+    }
+
+    /** The customer sprite recolored for one look, cached. */
+    private static Sprite body(int look) {
+        return BODIES.computeIfAbsent(Math.floorMod(look, LOOKS), key -> {
+            Color[] shirt = SHIRTS[key % SHIRTS.length];
+            Color[] skin = SKIN[(key / SHIRTS.length) % SKIN.length];
+            Color hair = HAIR[key / (SHIRTS.length * SKIN.length)];
+            return Art.CUSTOMER.recolor(Map.of(
+                    Palette.BLUE, shirt[0],
+                    Palette.LAVENDER, shirt[1],
+                    Palette.PEACH, skin[0],
+                    Palette.PINK, skin[1],
+                    Palette.BLACK, hair));
+        });
     }
 
     /** Speech bubble: the box they want, its size letter, salt or no salt, and a patience bar. */

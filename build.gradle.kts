@@ -27,6 +27,16 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+    // Tests draw into images but never open windows.
+    systemProperty("java.awt.headless", "true")
+}
+
+// `./gradlew sprites` rebuilds the PNGs in src/main/resources/sprites from art/sprites/*.txt.
+tasks.register<Exec>("sprites") {
+    group = "art"
+    description = "Converts the text sprites in art/sprites into PNG sprite sheets."
+    val java = "${System.getProperty("java.home")}/bin/java"
+    commandLine(java, "art/tools/BuildSprites.java", "art/sprites", "src/main/resources/sprites")
 }
 
 // Runnable fat-free jar: `./gradlew jar` -> build/libs/fry-maker-0.1.0.jar
