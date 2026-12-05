@@ -31,6 +31,14 @@ tasks.test {
     systemProperty("java.awt.headless", "true")
 }
 
+// `./gradlew sounds` re-synthesizes the .wav files in src/main/resources/sounds.
+tasks.register<Exec>("sounds") {
+    group = "art"
+    description = "Synthesizes the sound effects and music loop into .wav files."
+    val java = "${System.getProperty("java.home")}/bin/java"
+    commandLine(java, "art/tools/BuildSounds.java", "src/main/resources/sounds")
+}
+
 // `./gradlew sprites` rebuilds the PNGs in src/main/resources/sprites from art/sprites/*.txt.
 tasks.register<Exec>("sprites") {
     group = "art"

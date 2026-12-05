@@ -35,6 +35,7 @@ out and you lose a star.
 Other keys:
 
 - Esc or P pauses (Q quits to the title, E ends the day)
+- M turns the music on or off, N does the same for sound effects
 - F3 shows FPS and the mouse position
 
 ## Where things are
@@ -43,6 +44,8 @@ Other keys:
 - `src/main/resources/sprites/` has the sprite PNGs the game loads
 - `art/sprites/` has the sprites drawn as text, one character per pixel.
   Run `./gradlew sprites` after editing them (more in `art/README.md`)
+- `src/main/resources/sounds/` has the sound effects and music. They're made by
+  `art/tools/BuildSounds.java`, run `./gradlew sounds` to rebuild them
 - `docs/DESIGN.md` has the design notes (rules, timings, art specs)
 
 ## To do
@@ -52,6 +55,6 @@ Other keys:
 - [x] Stations and cooking
 - [x] Customers with orders and patience
 - [x] Real pixel art and animations
-- [ ] Sound and effects
+- [x] Sound and effects
 - [ ] More days, upgrades and new menu items
 - [ ] Polish and release
