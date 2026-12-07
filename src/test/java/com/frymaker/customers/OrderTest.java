@@ -29,6 +29,24 @@ class OrderTest {
     }
 
     @Test
+    void ketchupMustMatchBothWaysAndCostsExtra() {
+        Order withKetchup = new Order(BoxSize.SMALL, false, true);
+        FryBox plain = new FryBox(BoxSize.SMALL, Doneness.GOLDEN, false);
+        assertEquals(ServeResult.WANTED_KETCHUP, withKetchup.check(plain));
+        assertEquals(ServeResult.PERFECT, withKetchup.check(plain.withKetchup()));
+        assertEquals(ServeResult.NO_KETCHUP_WANTED, new Order(BoxSize.SMALL, false).check(plain.withKetchup()));
+        assertEquals(BoxSize.SMALL.price() + Order.KETCHUP_PRICE, withKetchup.price());
+    }
+
+    @Test
+    void noKetchupOrdersUntilItIsUnlocked() {
+        java.util.Random r = new java.util.Random(3);
+        for (int i = 0; i < 200; i++) {
+            assertEquals(false, Order.random(r).ketchup());
+        }
+    }
+
+    @Test
     void saltMustMatchBothWays() {
         assertEquals(ServeResult.WANTED_SALT,
                 mediumSalted.check(new FryBox(BoxSize.MEDIUM, Doneness.GOLDEN, false)));

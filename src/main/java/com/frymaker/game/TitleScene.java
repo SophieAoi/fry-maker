@@ -7,33 +7,66 @@ import com.frymaker.engine.Scene;
 import com.frymaker.entities.BoxSize;
 import com.frymaker.entities.Doneness;
 import com.frymaker.ui.Art;
+import com.frymaker.ui.Button;
 import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-/** Title screen: logo, a big bobbing box of fries, and "click to start". */
+/**
+ * Title screen: logo and a big bobbing box of fries. A first-time player just clicks to start;
+ * with a saved game there are CONTINUE and NEW GAME buttons (new game asks twice).
+ */
 public final class TitleScene implements Scene {
 
     private static final int BOX_SCALE = 4;
     private static final int COUNTER_Y = 132;
+    /** How long the "click again to erase" confirmation stays up. */
+    private static final double CONFIRM_SECONDS = 3;
 
     private final Game game;
+    private final Button continueButton;
+    private final Button newGameButton;
     private double time;
+    private double confirmLeft;
 
     public TitleScene(Game game) {
         this.game = game;
+        continueButton = new Button("CONTINUE - DAY " + game.progress().day(), Game.WIDTH / 2 - 118, 150, 128, 15);
+        newGameButton = new Button("NEW GAME", Game.WIDTH / 2 + 18, 150, 100, 15);
     }
 
     @Override
     public void update(double dt) {
         time += dt;
         Input in = game.input();
-        boolean clicked = in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView();
-        if (clicked || in.wasKeyPressed(KeyEvent.VK_ENTER) || in.wasKeyPressed(KeyEvent.VK_SPACE)) {
+        boolean enter = in.wasKeyPressed(KeyEvent.VK_ENTER) || in.wasKeyPressed(KeyEvent.VK_SPACE);
+
+        if (!game.progress().hasStarted()) {
+            // First time: click anywhere.
+            boolean clicked = in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView();
+            if (clicked || enter) {
+                game.audio().play(Sfx.CLICK);
+                game.scenes().change(new GameScene(game));
+            }
+            return;
+        }
+
+        confirmLeft = Math.max(0, confirmLeft - dt);
+        newGameButton.setLabel(confirmLeft > 0 ? "SURE? CLICK" : "NEW GAME");
+        if (continueButton.wasClicked(in) || enter) {
             game.audio().play(Sfx.CLICK);
-            game.scenes().change(new GameScene(game));
+            game.scenes().change(new ShopScene(game));
+        } else if (newGameButton.wasClicked(in)) {
+            if (confirmLeft > 0) {
+                game.audio().play(Sfx.CLICK);
+                game.startNewGame();
+                game.scenes().change(new GameScene(game));
+            } else {
+                game.audio().play(Sfx.ERROR);
+                confirmLeft = CONFIRM_SECONDS;
+            }
         }
     }
 
@@ -70,10 +103,19 @@ public final class TitleScene implements Scene {
         ItemArt.box(g, Game.WIDTH / 2 - size / 2, COUNTER_Y - size + 4 + bob,
                 BoxSize.LARGE, Doneness.GOLDEN, true, BOX_SCALE);
 
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(Game.WIDTH / 2 - 52, 150, 104, 15);
-        if ((int) (time * 2) % 2 == 0) {
-            Text.drawCentered(g, "CLICK TO START", Game.WIDTH / 2, 154, Palette.WHITE, null, Text.MEDIUM);
+        if (game.progress().hasStarted()) {
+            continueButton.render(g, game.input());
+            newGameButton.render(g, game.input());
+            if (confirmLeft > 0) {
+                Text.drawCentered(g, "This erases your saved game", Game.WIDTH / 2 + 68, 168, Palette.PINK,
+                        Palette.DARK_NAVY, Text.SMALL);
+            }
+        } else {
+            g.setColor(Palette.DARK_NAVY);
+            g.fillRect(Game.WIDTH / 2 - 52, 150, 104, 15);
+            if ((int) (time * 2) % 2 == 0) {
+                Text.drawCentered(g, "CLICK TO START", Game.WIDTH / 2, 154, Palette.WHITE, null, Text.MEDIUM);
+            }
         }
 
         String version = "v" + Game.VERSION;

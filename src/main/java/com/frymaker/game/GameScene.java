@@ -3,6 +3,7 @@ package com.frymaker.game;
 import com.frymaker.audio.Sfx;
 import com.frymaker.customers.Customer;
 import com.frymaker.customers.CustomerQueue;
+import com.frymaker.customers.Order;
 import com.frymaker.customers.ServeOutcome;
 import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
@@ -12,6 +13,7 @@ import com.frymaker.entities.Hand;
 import com.frymaker.stations.BoxSlot;
 import com.frymaker.stations.CuttingBoard;
 import com.frymaker.stations.FryerBasket;
+import com.frymaker.stations.KetchupBottle;
 import com.frymaker.stations.PotatoBin;
 import com.frymaker.stations.SaltShaker;
 import com.frymaker.stations.ServeStation;
@@ -31,6 +33,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -52,7 +55,6 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     static final int STATUS_BAR_Y = 164;
 
     static final double DAY_LENGTH_SECONDS = 180;
-    static final int DAY_GOAL = 25;
     /** No new customers in the last few seconds; there wouldn't be time to serve them. */
     static final double LAST_CALL_SECONDS = 15;
 
@@ -65,23 +67,14 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     private static final double MONEY_COUNT_SPEED = 20;
 
     private final Game game;
+    private final DayRules rules;
     private final Random random = new Random();
     private final Hand hand = new Hand();
     private final Popups popups = new Popups();
     private final Particles particles = new Particles(random);
-    private final CustomerQueue customers = new CustomerQueue(random);
-    private final ServeStation serveStation = new ServeStation(232, COUNTER_Y - 18, customers);
-    private final List<Station> stations = List.of(
-            new PotatoBin(8, STATION_Y),
-            new CuttingBoard(48, STATION_Y),
-            new FryerBasket(98, STATION_Y),
-            new FryerBasket(140, STATION_Y),
-            new SaltShaker(186, STATION_Y),
-            new BoxSlot(BoxSize.SMALL, 214, STATION_Y),
-            new BoxSlot(BoxSize.MEDIUM, 234, STATION_Y),
-            new BoxSlot(BoxSize.LARGE, 254, STATION_Y),
-            new TrashCan(284, STATION_Y),
-            serveStation);
+    private final CustomerQueue customers;
+    private final ServeStation serveStation;
+    private final List<Station> stations = new ArrayList<>();
 
     private double timeLeft = DAY_LENGTH_SECONDS;
     private double elapsed;
@@ -97,8 +90,25 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     private double shakeLeft;
     private int lastWholeSecond = (int) DAY_LENGTH_SECONDS;
 
+    /** Plays the day the player's progress is on, with their upgrades. */
     public GameScene(Game game) {
         this.game = game;
+        this.rules = game.progress().rules();
+        this.customers = new CustomerQueue(random, rules.customers());
+        this.serveStation = new ServeStation(232, COUNTER_Y - 18, customers);
+        stations.add(new PotatoBin(8, STATION_Y));
+        stations.add(new CuttingBoard(48, STATION_Y, rules.chopsNeeded()));
+        stations.add(new FryerBasket(98, STATION_Y, rules.cookSpeed()));
+        stations.add(new FryerBasket(140, STATION_Y, rules.cookSpeed()));
+        stations.add(new SaltShaker(186, STATION_Y));
+        stations.add(new BoxSlot(BoxSize.SMALL, 214, STATION_Y));
+        stations.add(new BoxSlot(BoxSize.MEDIUM, 234, STATION_Y));
+        stations.add(new BoxSlot(BoxSize.LARGE, 254, STATION_Y));
+        stations.add(new TrashCan(284, STATION_Y));
+        stations.add(serveStation);
+        if (rules.ketchup()) {
+            stations.add(new KetchupBottle(284, COUNTER_Y - 22)); // on the counter, right of the bell
+        }
     }
 
     // ---------------------------------------------------------------- update
@@ -162,7 +172,7 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
 
     private void endDay() {
         game.scenes().change(new EndOfDayScene(game,
-                new DayResult(money, DAY_GOAL, served, refused, walkouts, stars)));
+                new DayResult(rules.day(), money, rules.goal(), served, refused, walkouts, stars)));
     }
 
     // ---------------------------------------------------------------- StationContext / Listener
@@ -286,13 +296,21 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         int y = 22;
         Art.MENU_BOARD.draw(g, x, y);
         Text.drawCentered(g, "MENU", x + 32, y + 6, Palette.YELLOW, null, Text.MEDIUM);
-        int row = y + 19;
+        // Four lines fit if ketchup is on the menu, so tighten the spacing then.
+        int spacing = rules.ketchup() ? 8 : 10;
+        int row = y + (rules.ketchup() ? 16 : 19);
         for (BoxSize size : BoxSize.values()) {
-            Text.draw(g, size.letter() + " fries", x + 7, row, Palette.WHITE, Text.SMALL);
-            String price = "$" + size.price();
-            Text.draw(g, price, x + 57 - Text.width(g, price, Text.SMALL), row, Palette.YELLOW, Text.SMALL);
-            row += 10;
+            menuLine(g, size.letter() + " fries", "$" + size.price(), x, row);
+            row += spacing;
         }
+        if (rules.ketchup()) {
+            menuLine(g, "Ketchup", "$" + Order.KETCHUP_PRICE, x, row);
+        }
+    }
+
+    private static void menuLine(Graphics2D g, String item, String price, int boardX, int y) {
+        Text.draw(g, item, boardX + 7, y, Palette.WHITE, Text.SMALL);
+        Text.draw(g, price, boardX + 57 - Text.width(g, price, Text.SMALL), y, Palette.YELLOW, Text.SMALL);
     }
 
     private void renderStatusBar(Graphics2D g) {
@@ -325,8 +343,8 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
 
         // Text cap height is 7px, so y=4 centers it in the 16px bar.
         Text.drawShadowed(g, "$" + (int) shownMoney, 6, 4, Palette.YELLOW, Palette.BLACK, Text.MEDIUM);
-        Text.draw(g, "GOAL $" + DAY_GOAL, 40, 4, Palette.LAVENDER, Text.SMALL);
-        Text.drawCentered(g, "DAY 1", Game.WIDTH / 2, 4, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
+        Text.draw(g, "GOAL $" + rules.goal(), 40, 4, Palette.LAVENDER, Text.SMALL);
+        Text.drawCentered(g, "DAY " + rules.day(), Game.WIDTH / 2, 4, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
 
         int secs = (int) Math.ceil(timeLeft);
         String clock = String.format("%d:%02d", secs / 60, secs % 60);

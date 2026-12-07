@@ -7,7 +7,9 @@ public enum ServeResult {
     BURNT("Burnt!"),
     WRONG_SIZE("Wrong size!"),
     WANTED_SALT("No salt?!"),
-    NO_SALT_WANTED("Too salty!");
+    NO_SALT_WANTED("Too salty!"),
+    WANTED_KETCHUP("Ketchup?!"),
+    NO_KETCHUP_WANTED("No ketchup!");
 
     private final String reaction;
 

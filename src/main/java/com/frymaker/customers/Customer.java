@@ -11,21 +11,21 @@ public final class Customer {
 
     /** Walking speed in virtual pixels per second. */
     public static final double WALK_SPEED = 60;
-    /** Max tip, paid in full when served with a full patience bar. */
-    public static final int MAX_TIP = 2;
     /** Customer sprite width in virtual pixels. */
     public static final int WIDTH = 24;
 
     private final Order order;
     private final double maxPatience;
     private final int look;
+    private final int maxTip;
     private double patience;
     private double x;
     private double targetX;
     private State state = State.WAITING;
 
-    Customer(Order order, double patience, double x, double targetX, int look) {
+    Customer(Order order, double patience, int maxTip, double x, double targetX, int look) {
         this.order = order;
+        this.maxTip = maxTip;
         this.maxPatience = patience;
         this.patience = patience;
         this.x = x;
@@ -96,9 +96,9 @@ public final class Customer {
         return patience <= 0;
     }
 
-    /** $0 to {@link #MAX_TIP}, scaled by remaining patience (docs/DESIGN.md §6). */
+    /** $0 up to the day's max tip, scaled by remaining patience (docs/DESIGN.md §6). */
     public int tip() {
-        return (int) Math.round(MAX_TIP * patienceFraction());
+        return (int) Math.round(maxTip * patienceFraction());
     }
 
     /** Random number that picks this customer's colors; meaningless to game logic. */

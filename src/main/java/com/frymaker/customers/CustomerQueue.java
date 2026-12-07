@@ -16,10 +16,7 @@ import java.util.random.RandomGenerator;
 public final class CustomerQueue {
 
     public static final int MAX_WAITING = 3;
-    public static final double PATIENCE_SECONDS = 30;
     public static final double FIRST_ARRIVAL_SECONDS = 2;
-    public static final double MIN_ARRIVAL_GAP = 12;
-    public static final double MAX_ARRIVAL_GAP = 18;
 
     /** X of each spot in line, front first. 36px apart so order bubbles don't overlap. */
     static final int[] SPOT_X = {200, 164, 128};
@@ -36,13 +33,24 @@ public final class CustomerQueue {
     }
 
     private final RandomGenerator random;
+    private final QueueRules rules;
     private final List<Customer> waiting = new ArrayList<>();
     private final List<Customer> leaving = new ArrayList<>();
     private double untilNextArrival = FIRST_ARRIVAL_SECONDS;
     private boolean open = true;
 
+    /** A queue with day-1 rules. */
     public CustomerQueue(RandomGenerator random) {
+        this(random, QueueRules.DEFAULT);
+    }
+
+    public CustomerQueue(RandomGenerator random, QueueRules rules) {
         this.random = random;
+        this.rules = rules;
+    }
+
+    public QueueRules rules() {
+        return rules;
     }
 
     /** When closed, nobody new arrives (used near the end of the day). */
@@ -54,8 +62,9 @@ public final class CustomerQueue {
         if (open && waiting.size() < MAX_WAITING) {
             untilNextArrival -= dt;
             if (untilNextArrival <= 0) {
-                listener.arrived(arrive(Order.random(random)));
-                untilNextArrival = MIN_ARRIVAL_GAP + random.nextDouble() * (MAX_ARRIVAL_GAP - MIN_ARRIVAL_GAP);
+                listener.arrived(arrive(Order.random(random, rules.ketchupChance())));
+                untilNextArrival = rules.minArrivalGap()
+                        + random.nextDouble() * (rules.maxArrivalGap() - rules.minArrivalGap());
             }
         }
 
@@ -85,7 +94,7 @@ public final class CustomerQueue {
         if (waiting.size() >= MAX_WAITING) {
             throw new IllegalStateException("Line is full");
         }
-        Customer c = new Customer(order, PATIENCE_SECONDS, ENTRY_X, SPOT_X[waiting.size()], random.nextInt(1 << 16));
+        Customer c = new Customer(order, rules.patienceSeconds(), rules.maxTip(), ENTRY_X, SPOT_X[waiting.size()], random.nextInt(1 << 16));
         waiting.add(c);
         return c;
     }
@@ -107,7 +116,7 @@ public final class CustomerQueue {
             throw new IllegalStateException("Nobody at the counter");
         }
         ServeResult result = c.order().check(box);
-        int payment = result.isSuccess() ? c.order().size().price() + c.tip() : 0;
+        int payment = result.isSuccess() ? c.order().price() + c.tip() : 0;
         waiting.removeFirst();
         c.leave(result.isSuccess(), EXIT_X);
         leaving.add(c);

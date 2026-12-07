@@ -82,6 +82,32 @@ any fries --box--> BOXED(size, salted, cookState)
 
 **Day 1 goal:** $25.
 
+## 6b. Days, Wallet & Upgrades
+
+Each day's earnings go into a **wallet** that carries over. Reaching the goal moves you to the
+next day; missing it means replaying the same day (you keep the money). Progress saves to
+`~/.fry-maker/save.properties` after every day and every purchase.
+
+### Difficulty per day (`DayRules`)
+
+| | Day 1 | Each later day | Floor |
+|---|---|---|---|
+| Goal | $25 | +$8 | none |
+| Patience | 30 s | -2 s | 18 s |
+| Arrival gap | 12-18 s | -1 s / -1.5 s | 6-10 s |
+
+### Shop (between days, each bought once)
+
+| Upgrade | Price | Effect |
+|---|---|---|
+| Sharp knife | $15 | 2 chops instead of 3 |
+| Tip jar | $20 | max tip $3 instead of $2 |
+| Hotter oil | $25 | fries cook 25% faster (same golden window, reached sooner) |
+| Comfy line | $30 | patience x1.25 |
+| Ketchup | $35 | adds a ketchup bottle on the counter; 40% of orders want ketchup (+$1) |
+
+Ketchup goes on **after** boxing. A wrong ketchup choice is refused like wrong salt.
+
 ## 7. Screen Layout (320x180 virtual pixels)
 
 ```
@@ -184,12 +210,18 @@ com.frymaker
 - [ ] All placeholder rectangles are replaced with pixel art
 - [ ] Basic SFX: sizzle, chop, ding, cash, angry
 
-### Later (Phase 6+)
+### Phase 6 (done)
 
-- Sauces (ketchup, mayo, cheese), curly or sweet-potato fries
-- Multi-day progression and difficulty ramp
-- Upgrade shop (3rd basket, faster chop, patience boost)
-- Save/load, settings, tutorial
+- Multi-day progression and difficulty ramp (§6b)
+- Upgrade shop: sharp knife, tip jar, hotter oil, comfy line
+- Ketchup as a new menu item
+- Save/load with continue and new game on the title screen
+
+### Ideas for later
+
+- More sauces (mayo, cheese), curly or sweet-potato fries
+- A third fryer basket (needs a layout change)
+- Settings screen, tutorial
 
 ### Out of scope
 

@@ -21,6 +21,8 @@ public final class Art {
     /** Frames: S, M, L (same order as BoxSize). */
     public static final Sprite BOX = Assets.sprite("box");
     public static final Sprite SALT_ON_BOX = Assets.sprite("box_salt");
+    /** Frames: S, M, L. */
+    public static final Sprite KETCHUP_ON_BOX = Assets.sprite("box_ketchup");
 
     // Stations
     public static final Sprite BIN = Assets.sprite("station_bin");
@@ -34,6 +36,7 @@ public final class Art {
     public static final Sprite SHELF = Assets.sprite("shelf");
     public static final Sprite TRASH = Assets.sprite("station_trash");
     public static final Sprite BELL = Assets.sprite("station_bell");
+    public static final Sprite KETCHUP = Assets.sprite("station_ketchup");
 
     // People
     /** Frames: stand, walk A, walk B. Key colors are swapped per customer (see CustomerArt). */

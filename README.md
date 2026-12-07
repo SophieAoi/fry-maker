@@ -32,6 +32,11 @@ If something goes wrong, throw it in the trash.
 Keep an eye on the bar under each order. If it runs out, the customer walks
 out and you lose a star.
 
+Every day the money you make goes into your wallet. Reach the day's goal to move
+on to the next one (it gets busier and the goal goes up). Between days you can
+spend your wallet in the shop on things like a sharper knife, hotter oil, or
+ketchup as a new menu item. Your progress saves automatically.
+
 Other keys:
 
 - Esc or P pauses (Q quits to the title, E ends the day)
@@ -56,5 +61,5 @@ Other keys:
 - [x] Customers with orders and patience
 - [x] Real pixel art and animations
 - [x] Sound and effects
-- [ ] More days, upgrades and new menu items
+- [x] More days, upgrades and new menu items
 - [ ] Polish and release

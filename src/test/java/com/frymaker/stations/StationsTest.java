@@ -287,6 +287,44 @@ class StationsTest {
         assertEquals("No one's waiting", ctx.lastPopup());
     }
 
+    // ---------------------------------------------------------------- ketchup & upgrades
+
+    @Test
+    void ketchupGoesOnBoxesOnly() {
+        KetchupBottle bottle = new KetchupBottle(0, 0);
+        hand.put(new CookedFries(Doneness.GOLDEN, false));
+        bottle.click(hand, ctx);
+        assertEquals("Box it first", ctx.lastPopup());
+
+        hand.take();
+        hand.put(new FryBox(BoxSize.MEDIUM, Doneness.GOLDEN, true));
+        bottle.click(hand, ctx);
+        assertEquals(new FryBox(BoxSize.MEDIUM, Doneness.GOLDEN, true, true), hand.held());
+        assertEquals(Sfx.SQUIRT, ctx.sounds.getLast());
+
+        bottle.click(hand, ctx);
+        assertEquals("Already has ketchup", ctx.lastPopup());
+    }
+
+    @Test
+    void sharpKnifeNeedsFewerChops() {
+        CuttingBoard board = new CuttingBoard(0, 0, 2);
+        hand.put(new Potato());
+        board.click(hand, ctx);
+        board.click(hand, ctx);
+        board.click(hand, ctx);
+        assertInstanceOf(CutFries.class, board.onBoard());
+    }
+
+    @Test
+    void hotOilCooksFaster() {
+        FryerBasket fryer = new FryerBasket(0, 0, 1.25);
+        hand.put(new CutFries());
+        fryer.click(hand, ctx);
+        fryFor(fryer, 5, ctx); // 5 s at 1.25x = 6.25 s of cooking
+        assertEquals(Doneness.GOLDEN, fryer.doneness());
+    }
+
     // ---------------------------------------------------------------- trash
 
     @Test

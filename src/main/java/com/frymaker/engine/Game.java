@@ -1,6 +1,8 @@
 package com.frymaker.engine;
 
 import com.frymaker.audio.Audio;
+import com.frymaker.game.Progress;
+import com.frymaker.game.SaveFile;
 import com.frymaker.game.TitleScene;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
@@ -32,6 +34,9 @@ public final class Game {
     private final GameLoop loop = new GameLoop(UPDATES_PER_SECOND, this::update, this::render);
     /** Silent until start() loads the real sounds, so scenes can be built in tests. */
     private Audio audio = Audio.silent();
+    /** No save file until start(), so tests and tools never touch the player's real save. */
+    private SaveFile saveFile;
+    private Progress progress = Progress.fresh();
     private Window window;
     private boolean debugOverlay;
     private String notice;
@@ -41,6 +46,8 @@ public final class Game {
     public void start() throws InterruptedException, InvocationTargetException {
         SwingUtilities.invokeAndWait(() -> window = new Window(TITLE, WIDTH, HEIGHT, DEFAULT_SCALE, input));
         audio = Audio.load();
+        saveFile = SaveFile.inUserHome();
+        progress = saveFile.load();
         audio.resumeMusic();
         scenes.change(new TitleScene(this));
         loop.start();
@@ -56,6 +63,22 @@ public final class Game {
 
     public Audio audio() {
         return audio;
+    }
+
+    public Progress progress() {
+        return progress;
+    }
+
+    /** Throws away the current progress and saves a fresh game. */
+    public void startNewGame() {
+        progress = Progress.fresh();
+        save();
+    }
+
+    public void save() {
+        if (saveFile != null) {
+            saveFile.save(progress);
+        }
     }
 
     private void update(double dt) {

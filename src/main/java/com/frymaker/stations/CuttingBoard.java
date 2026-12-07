@@ -12,18 +12,25 @@ import com.frymaker.ui.Palette;
 import java.awt.Graphics2D;
 
 /**
- * Place a potato, then click (with empty hands) {@value #CHOPS_NEEDED} times to chop it
- * into fries. Click again to pick the cut fries up.
+ * Place a potato, then click (with empty hands) to chop it into fries: {@value #CHOPS_NEEDED}
+ * chops normally, fewer with the sharp knife upgrade. Click again to pick the cut fries up.
  */
 public final class CuttingBoard extends Station {
 
+    /** Chops for a normal knife. */
     public static final int CHOPS_NEEDED = 3;
 
+    private final int chopsNeeded;
     private Item onBoard;
     private int chops;
 
     public CuttingBoard(int x, int y) {
+        this(x, y, CHOPS_NEEDED);
+    }
+
+    public CuttingBoard(int x, int y, int chopsNeeded) {
         super("BOARD", x, y, 40, 32);
+        this.chopsNeeded = chopsNeeded;
     }
 
     public Item onBoard() {
@@ -57,7 +64,7 @@ public final class CuttingBoard extends Station {
                 chops++;
                 ctx.play(Sfx.CHOP);
                 ctx.effect(Effect.CHOP_BITS, centerX(), bounds.y + 16);
-                if (chops >= CHOPS_NEEDED) {
+                if (chops >= chopsNeeded) {
                     onBoard = new CutFries();
                     say(ctx, "Chopped!");
                 } else {
@@ -92,7 +99,7 @@ public final class CuttingBoard extends Station {
                 g.fillRect(x + 16 + i * 4, y + 10, 1, 12);
             }
             // Progress pips.
-            for (int i = 0; i < CHOPS_NEEDED; i++) {
+            for (int i = 0; i < chopsNeeded; i++) {
                 g.setColor(Palette.DARK_NAVY);
                 g.fillRect(x + 13 + i * 5, y + 25, 4, 3);
                 g.setColor(i < chops ? Palette.YELLOW : Palette.DARK_GREY);

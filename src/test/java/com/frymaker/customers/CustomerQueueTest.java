@@ -69,9 +69,9 @@ class CustomerQueueTest {
         CustomerQueue q = new CustomerQueue(new Random(7));
         run(q, CustomerQueue.FIRST_ARRIVAL_SECONDS + 0.05);
         assertEquals(1, q.waitingCount());
-        run(q, CustomerQueue.MIN_ARRIVAL_GAP - 0.1);
+        run(q, QueueRules.DEFAULT.minArrivalGap() - 0.1);
         assertEquals(1, q.waitingCount());
-        run(q, CustomerQueue.MAX_ARRIVAL_GAP - CustomerQueue.MIN_ARRIVAL_GAP + 0.2);
+        run(q, QueueRules.DEFAULT.maxArrivalGap() - QueueRules.DEFAULT.minArrivalGap() + 0.2);
         assertEquals(2, q.waitingCount());
     }
 
@@ -142,7 +142,7 @@ class CustomerQueueTest {
     void customersWalkOutWhenPatienceRunsOut() {
         CustomerQueue q = closedQueue();
         Customer c = q.arrive(new Order(BoxSize.MEDIUM, true));
-        run(q, CustomerQueue.PATIENCE_SECONDS + 0.1);
+        run(q, QueueRules.DEFAULT.patienceSeconds() + 0.1);
         assertEquals(List.of(c), walkouts);
         assertEquals(0, q.waitingCount());
         assertFalse(c.isWaiting());

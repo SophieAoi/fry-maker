@@ -25,9 +25,16 @@ public final class FryerBasket extends Station {
     private boolean frying;
     private double steamTimer;
     private double timeInOil;
+    /** 1.0 normally; higher with the hot oil upgrade. */
+    private final double cookSpeed;
 
     public FryerBasket(int x, int y) {
+        this(x, y, 1.0);
+    }
+
+    public FryerBasket(int x, int y, double cookSpeed) {
         super("FRYER", x, y, 36, 32);
+        this.cookSpeed = cookSpeed;
     }
 
     public boolean isFrying() {
@@ -48,7 +55,7 @@ public final class FryerBasket extends Station {
             return;
         }
         double before = timeInOil;
-        timeInOil += dt;
+        timeInOil += dt * cookSpeed;
         if (crossed(before, timeInOil, Doneness.GOLDEN_AT)) {
             ctx.popup("Golden!", centerX(), popupY(), Palette.GREEN);
             ctx.play(Sfx.DING);

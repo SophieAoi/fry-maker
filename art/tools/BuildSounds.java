@@ -84,6 +84,11 @@ public class BuildSounds {
         tone(trash, 0, 0.1, Wave.SQUARE, 110, 60, 0.25, 2);
         write(out, "trash", trash);
 
+        double[] squirt = buffer(0.18);
+        tone(squirt, 0, 0.16, Wave.NOISE, 900, 250, 0.35, 1);
+        tone(squirt, 0, 0.08, Wave.SQUARE, 220, 120, 0.1, 2);
+        write(out, "squirt", squirt);
+
         // ---- Customers
         double[] cash = buffer(0.45);
         tone(cash, 0, 0.04, Wave.NOISE, 8000, 8000, 0.25, 2);
@@ -118,6 +123,11 @@ public class BuildSounds {
         double[] click = buffer(0.05);
         tone(click, 0, 0.04, Wave.SQUARE, 1000, 1400, 0.18, 2);
         write(out, "click", click);
+
+        double[] buy = buffer(0.25);
+        tone(buy, 0, 0.05, Wave.SQUARE, 1568, 1568, 0.18, 0.3);
+        tone(buy, 0.06, 0.18, Wave.SQUARE, 2093, 2093, 0.18, 1.5);
+        write(out, "buy", buy);
 
         double[] win = buffer(1.0);
         String[] up = {"C5", "E5", "G5", "C6"};

@@ -27,7 +27,12 @@ public final class ItemArt {
                     Art.SALT_ON_FRIES.draw(g, x, y);
                 }
             }
-            case FryBox b -> box(g, x, y, b.size(), b.doneness(), b.salted(), 1);
+            case FryBox b -> {
+                box(g, x, y, b.size(), b.doneness(), b.salted(), 1);
+                if (b.ketchup()) {
+                    Art.KETCHUP_ON_BOX.draw(g, b.size().ordinal(), x, y);
+                }
+            }
         }
     }
 

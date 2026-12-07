@@ -11,7 +11,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-/** Results screen shown when the day's timer runs out. */
+/** Results screen shown when the day's timer runs out. Banks the money and saves, then opens the shop. */
 public final class EndOfDayScene implements Scene {
 
     /** Ignore input briefly so a click from the previous scene can't skip this one. */
@@ -28,7 +28,9 @@ public final class EndOfDayScene implements Scene {
 
     @Override
     public void enter() {
-        // Stop the music for a win or lose jingle; it comes back on the title screen.
+        game.progress().finishDay(result);
+        game.save();
+        // Stop the music for a win or lose jingle; it comes back in the shop.
         game.audio().pauseMusic();
         game.audio().play(result.reachedGoal() ? Sfx.DAY_WIN : Sfx.DAY_LOSE);
     }
@@ -48,7 +50,7 @@ public final class EndOfDayScene implements Scene {
         boolean clicked = in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView();
         if (clicked || in.wasKeyPressed(KeyEvent.VK_ENTER) || in.wasKeyPressed(KeyEvent.VK_SPACE)) {
             game.audio().play(Sfx.CLICK);
-            game.scenes().change(new TitleScene(game));
+            game.scenes().change(new ShopScene(game));
         }
     }
 
@@ -58,7 +60,7 @@ public final class EndOfDayScene implements Scene {
         g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
 
         int cx = Game.WIDTH / 2;
-        Text.drawCentered(g, "DAY 1 COMPLETE", cx, 10, Palette.YELLOW, Palette.RED, Text.LARGE);
+        Text.drawCentered(g, "DAY " + result.day() + " DONE", cx, 10, Palette.YELLOW, Palette.RED, Text.LARGE);
 
         // Stars, scaled up 2x so they read as a rating.
         for (int i = 0; i < DayResult.MAX_STARS; i++) {
@@ -71,15 +73,18 @@ public final class EndOfDayScene implements Scene {
 
         int labelX = cx - 60;
         int valueX = cx + 60;
-        int y = 64;
+        int y = 62;
         y = row(g, "Earned", "$" + result.earned(), Palette.YELLOW, labelX, valueX, y);
         y = row(g, "Goal", "$" + result.goal(), Palette.LAVENDER, labelX, valueX, y);
         y = row(g, "Customers served", String.valueOf(result.served()), Palette.GREEN, labelX, valueX, y);
         y = row(g, "Wrong orders", String.valueOf(result.refused()), Palette.PINK, labelX, valueX, y);
-        row(g, "Walked out", String.valueOf(result.walkouts()), Palette.RED, labelX, valueX, y);
+        y = row(g, "Walked out", String.valueOf(result.walkouts()), Palette.RED, labelX, valueX, y);
+        row(g, "Wallet", "$" + game.progress().wallet(), Palette.YELLOW, labelX, valueX, y + 2);
 
         boolean won = result.reachedGoal();
-        Text.drawCentered(g, won ? "GOAL REACHED!" : "MISSED THE GOAL", cx, 128,
+        String verdict = won ? "GOAL REACHED! ON TO DAY " + (result.day() + 1)
+                : "MISSED IT. TRY DAY " + result.day() + " AGAIN";
+        Text.drawCentered(g, verdict, cx, 128,
                 won ? Palette.GREEN : Palette.RED, Palette.BLACK, Text.MEDIUM);
 
         if (time >= INPUT_DELAY && (int) (time * 2) % 2 == 0) {
@@ -92,6 +97,6 @@ public final class EndOfDayScene implements Scene {
                            int labelX, int valueX, int y) {
         Text.draw(g, label, labelX, y, Palette.WHITE, Text.SMALL);
         Text.draw(g, value, valueX - Text.width(g, value, Text.SMALL), y, valueColor, Text.SMALL);
-        return y + 11;
+        return y + 10;
     }
 }
