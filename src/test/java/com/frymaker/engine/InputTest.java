@@ -68,6 +68,15 @@ class InputTest {
     }
 
     @Test
+    void focusLossIsReportedForOneTick() {
+        input.focusLost(new FocusEvent(src, FocusEvent.FOCUS_LOST));
+        input.poll();
+        assertTrue(input.wasFocusLost());
+        input.poll();
+        assertFalse(input.wasFocusLost());
+    }
+
+    @Test
     void mouseIsReportedInVirtualPixels() {
         input.setViewport(Viewport.fit(1440, 900, 320, 180)); // scale 4, offset (80, 90)
         input.mousePressed(mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1, 80 + 4 * 100, 90 + 4 * 50));

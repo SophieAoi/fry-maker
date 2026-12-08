@@ -38,6 +38,7 @@ public final class CustomerQueue {
     private final List<Customer> leaving = new ArrayList<>();
     private double untilNextArrival = FIRST_ARRIVAL_SECONDS;
     private boolean open = true;
+    private boolean patienceFrozen;
 
     /** A queue with day-1 rules. */
     public CustomerQueue(RandomGenerator random) {
@@ -51,6 +52,11 @@ public final class CustomerQueue {
 
     public QueueRules rules() {
         return rules;
+    }
+
+    /** While frozen, nobody loses patience (used by the tutorial). */
+    public void setPatienceFrozen(boolean frozen) {
+        this.patienceFrozen = frozen;
     }
 
     /** When closed, nobody new arrives (used near the end of the day). */
@@ -71,7 +77,7 @@ public final class CustomerQueue {
         for (int i = 0; i < waiting.size(); i++) {
             Customer c = waiting.get(i);
             c.walkTo(SPOT_X[i]);
-            c.update(dt);
+            c.update(dt, !patienceFrozen);
         }
         for (int i = waiting.size() - 1; i >= 0; i--) {
             Customer c = waiting.get(i);
@@ -84,7 +90,7 @@ public final class CustomerQueue {
         }
 
         for (Customer c : leaving) {
-            c.update(dt);
+            c.update(dt, false);
         }
         leaving.removeIf(c -> !c.isWalking());
     }
@@ -97,6 +103,11 @@ public final class CustomerQueue {
         Customer c = new Customer(order, rules.patienceSeconds(), rules.maxTip(), ENTRY_X, SPOT_X[waiting.size()], random.nextInt(1 << 16));
         waiting.add(c);
         return c;
+    }
+
+    /** The order of whoever is first in line (even if still walking up), or {@code null}. */
+    public Order nextOrder() {
+        return waiting.isEmpty() ? null : waiting.getFirst().order();
     }
 
     /** The customer at the bell, ready to be served, or {@code null}. */

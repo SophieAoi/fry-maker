@@ -41,6 +41,10 @@ public final class CuttingBoard extends Station {
         return chops;
     }
 
+    public int chopsNeeded() {
+        return chopsNeeded;
+    }
+
     @Override
     public void click(Hand hand, StationContext ctx) {
         switch (onBoard) {

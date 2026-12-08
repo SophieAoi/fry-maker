@@ -21,6 +21,7 @@ import com.frymaker.stations.Station;
 import com.frymaker.stations.StationContext;
 import com.frymaker.stations.TrashCan;
 import com.frymaker.ui.Art;
+import com.frymaker.ui.Button;
 import com.frymaker.ui.CustomerArt;
 import com.frymaker.ui.Effect;
 import com.frymaker.ui.Icons;
@@ -34,7 +35,9 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -84,6 +87,11 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     private int refused;
     private int walkouts;
     private boolean paused;
+    /** Non-null until the first correct order on a brand-new game. */
+    private Tutorial tutorial;
+    private final Button resumeButton = Button.centered("RESUME", Game.WIDTH / 2, 84, 110);
+    private final Button settingsButton = Button.centered("SETTINGS", Game.WIDTH / 2, 103, 110);
+    private final Button quitButton = Button.centered("QUIT TO TITLE", Game.WIDTH / 2, 122, 110);
     private Station hovered;
     /** Money as shown in the HUD; counts up toward {@link #money}. */
     private double shownMoney;
@@ -96,18 +104,35 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         this.rules = game.progress().rules();
         this.customers = new CustomerQueue(random, rules.customers());
         this.serveStation = new ServeStation(232, COUNTER_Y - 18, customers);
-        stations.add(new PotatoBin(8, STATION_Y));
-        stations.add(new CuttingBoard(48, STATION_Y, rules.chopsNeeded()));
-        stations.add(new FryerBasket(98, STATION_Y, rules.cookSpeed()));
-        stations.add(new FryerBasket(140, STATION_Y, rules.cookSpeed()));
-        stations.add(new SaltShaker(186, STATION_Y));
-        stations.add(new BoxSlot(BoxSize.SMALL, 214, STATION_Y));
-        stations.add(new BoxSlot(BoxSize.MEDIUM, 234, STATION_Y));
-        stations.add(new BoxSlot(BoxSize.LARGE, 254, STATION_Y));
-        stations.add(new TrashCan(284, STATION_Y));
+        PotatoBin bin = new PotatoBin(8, STATION_Y);
+        CuttingBoard board = new CuttingBoard(48, STATION_Y, rules.chopsNeeded());
+        List<FryerBasket> fryers = List.of(
+                new FryerBasket(98, STATION_Y, rules.cookSpeed()),
+                new FryerBasket(140, STATION_Y, rules.cookSpeed()));
+        SaltShaker salt = new SaltShaker(186, STATION_Y);
+        Map<BoxSize, BoxSlot> boxes = new EnumMap<>(BoxSize.class);
+        boxes.put(BoxSize.SMALL, new BoxSlot(BoxSize.SMALL, 214, STATION_Y));
+        boxes.put(BoxSize.MEDIUM, new BoxSlot(BoxSize.MEDIUM, 234, STATION_Y));
+        boxes.put(BoxSize.LARGE, new BoxSlot(BoxSize.LARGE, 254, STATION_Y));
+        TrashCan trash = new TrashCan(284, STATION_Y);
+        // On the counter, right of the bell, once bought.
+        KetchupBottle ketchup = rules.ketchup() ? new KetchupBottle(284, COUNTER_Y - 22) : null;
+
+        stations.add(bin);
+        stations.add(board);
+        stations.addAll(fryers);
+        stations.add(salt);
+        stations.addAll(boxes.values());
+        stations.add(trash);
         stations.add(serveStation);
-        if (rules.ketchup()) {
-            stations.add(new KetchupBottle(284, COUNTER_Y - 22)); // on the counter, right of the bell
+        if (ketchup != null) {
+            stations.add(ketchup);
+        }
+
+        // Brand-new players get coached through their first order, with nobody losing patience.
+        if (!game.progress().hasStarted()) {
+            tutorial = new Tutorial(hand, customers, bin, board, fryers, salt, boxes, ketchup, trash, serveStation);
+            customers.setPatienceFrozen(true);
         }
     }
 
@@ -119,13 +144,11 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
 
         if (in.wasKeyPressed(KeyEvent.VK_ESCAPE) || in.wasKeyPressed(KeyEvent.VK_P)) {
             paused = !paused;
+        } else if (in.wasFocusLost()) {
+            paused = true; // switched to another app: don't let customers walk out meanwhile
         }
         if (paused) {
-            if (in.wasKeyPressed(KeyEvent.VK_Q)) {
-                game.scenes().change(new TitleScene(game));
-            } else if (in.wasKeyPressed(KeyEvent.VK_E)) {
-                endDay();
-            }
+            updatePauseMenu(in);
             return;
         }
 
@@ -161,6 +184,21 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         }
     }
 
+    private void updatePauseMenu(Input in) {
+        if (resumeButton.wasClicked(in)) {
+            game.audio().play(Sfx.CLICK);
+            paused = false;
+        } else if (settingsButton.wasClicked(in)) {
+            game.audio().play(Sfx.CLICK);
+            game.scenes().change(new SettingsScene(game, this)); // comes back here, still paused
+        } else if (quitButton.wasClicked(in) || in.wasKeyPressed(KeyEvent.VK_Q)) {
+            game.audio().play(Sfx.CLICK);
+            game.scenes().change(new TitleScene(game));
+        } else if (game.debugMode() && in.wasKeyPressed(KeyEvent.VK_E)) {
+            endDay(); // developer shortcut, only with the F3 overlay on
+        }
+    }
+
     private Station stationAt(int x, int y) {
         for (Station s : stations) {
             if (s.contains(x, y)) {
@@ -187,6 +225,11 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         int cx = outcome.customer().centerX();
         if (outcome.result().isSuccess()) {
             served++;
+            if (tutorial != null) {
+                tutorial = null;
+                customers.setPatienceFrozen(false);
+                popups.add("You've got it! Now keep them coming", Game.WIDTH / 2, 100, Palette.YELLOW, Text.MEDIUM);
+            }
             money += outcome.payment();
             play(Sfx.CASH);
             particles.spawn(Effect.SPARKLE, serveStation.payPopupX(), serveStation.payPopupY() + 18);
@@ -272,6 +315,12 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
             g.drawRect(r.x - 2, r.y - 2, r.width + 3, r.height + 3);
         }
 
+        if (tutorial != null) {
+            // Bouncing arrow over the station the tip is about.
+            Rectangle r = tutorial.current().target().bounds();
+            int bob = (int) Math.round(Math.abs(Math.sin(elapsed * 5)) * 3);
+            Icons.arrowDown(g, r.x + r.width / 2 - 3, r.y - 12 - bob);
+        }
         particles.render(g);
         popups.render(g);
     }
@@ -316,6 +365,10 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     private void renderStatusBar(Graphics2D g) {
         g.setColor(Palette.DARK_NAVY);
         g.fillRect(0, STATUS_BAR_Y, Game.WIDTH, Game.HEIGHT - STATUS_BAR_Y);
+        if (tutorial != null) {
+            Text.draw(g, "TIP: " + tutorial.current().text(), 6, STATUS_BAR_Y + 5, Palette.YELLOW, Text.SMALL);
+            return;
+        }
         String text = hand.isEmpty()
                 ? "Hands empty - click the BIN for a potato"
                 : "Holding: " + hand.held().describe();
@@ -361,11 +414,16 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     private void renderPause(Graphics2D g) {
         g.setColor(PAUSE_DIM);
         g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
-        Text.drawCentered(g, "PAUSED", Game.WIDTH / 2, 60, Palette.YELLOW, Palette.RED, Text.LARGE);
-        Text.drawCentered(g, "ESC resume   Q quit   E end day", Game.WIDTH / 2, 98, Palette.WHITE,
-                Palette.BLACK, Text.SMALL);
-        String sound = "M music " + (game.audio().isMusicOn() ? "on" : "off")
-                + "   N sound " + (game.audio().isSoundOn() ? "on" : "off");
-        Text.drawCentered(g, sound, Game.WIDTH / 2, 112, Palette.LAVENDER, Palette.BLACK, Text.SMALL);
+        // A panel behind the menu so it doesn't fight with the kitchen behind it.
+        g.setColor(Palette.BLACK);
+        g.fillRect(Game.WIDTH / 2 - 70, 40, 140, 118);
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(Game.WIDTH / 2 - 69, 41, 138, 116);
+        Text.drawCentered(g, "PAUSED", Game.WIDTH / 2, 50, Palette.YELLOW, Palette.RED, Text.LARGE);
+        resumeButton.render(g, game.input());
+        settingsButton.render(g, game.input());
+        quitButton.render(g, game.input());
+        String hint = game.debugMode() ? "ESC resume   E end day (debug)" : "ESC resume";
+        Text.drawCentered(g, hint, Game.WIDTH / 2, 144, Palette.LAVENDER, Palette.BLACK, Text.SMALL);
     }
 }

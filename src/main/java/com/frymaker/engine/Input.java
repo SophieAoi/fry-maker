@@ -48,6 +48,7 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
     private int windowMouseY = -1;
     private int mouseX = -1;
     private int mouseY = -1;
+    private boolean focusLost;
 
     private volatile Viewport viewport;
 
@@ -58,6 +59,7 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
     /** Applies all queued events. Call once at the start of every tick. */
     public void poll() {
         keysPressed.clear();
+        focusLost = false;
         keysReleased.clear();
         java.util.Arrays.fill(mousePressed, false);
         java.util.Arrays.fill(mouseReleased, false);
@@ -93,6 +95,7 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
                     windowMouseY = m.y();
                 }
                 case Clear c -> {
+                    focusLost = true;
                     keysReleased.addAll(keysDown);
                     keysDown.clear();
                     for (int i = 0; i < MOUSE_BUTTONS; i++) {
@@ -124,6 +127,11 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
 
     public boolean wasKeyReleased(int keyCode) {
         return keysReleased.contains(keyCode);
+    }
+
+    /** True on the tick after the window lost focus (the player switched to another app). */
+    public boolean wasFocusLost() {
+        return focusLost;
     }
 
     public boolean isMouseDown(int button) {

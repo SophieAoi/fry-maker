@@ -33,14 +33,14 @@ public final class Customer {
         this.look = look;
     }
 
-    void update(double dt) {
+    void update(double dt, boolean losePatience) {
         double step = WALK_SPEED * dt;
         if (Math.abs(targetX - x) <= step) {
             x = targetX;
         } else {
             x += Math.signum(targetX - x) * step;
         }
-        if (state == State.WAITING) {
+        if (state == State.WAITING && losePatience) {
             patience = Math.max(0, patience - dt);
         }
     }

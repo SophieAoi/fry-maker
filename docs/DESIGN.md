@@ -217,11 +217,19 @@ com.frymaker
 - Ketchup as a new menu item
 - Save/load with continue and new game on the title screen
 
+### Phase 7 (done)
+
+- Settings screen: music and sound volume, window size (saved to `~/.fry-maker/settings.properties`)
+- Pause menu with buttons; auto-pause when the window loses focus
+- First-day tutorial: context-aware tips plus an arrow, and frozen patience until the first serve
+- Version 1.0.0, app icon, and `packageApp` / `packageDmg` builds with Java bundled
+
 ### Ideas for later
 
 - More sauces (mayo, cheese), curly or sweet-potato fries
 - A third fryer basket (needs a layout change)
-- Settings screen, tutorial
+- Fullscreen mode, key rebinding
+- A signed and notarized build so macOS doesn't warn on first open
 
 ### Out of scope
 

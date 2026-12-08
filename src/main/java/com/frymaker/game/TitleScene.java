@@ -28,6 +28,7 @@ public final class TitleScene implements Scene {
     private final Game game;
     private final Button continueButton;
     private final Button newGameButton;
+    private final Button settingsButton;
     private double time;
     private double confirmLeft;
 
@@ -35,6 +36,7 @@ public final class TitleScene implements Scene {
         this.game = game;
         continueButton = new Button("CONTINUE - DAY " + game.progress().day(), Game.WIDTH / 2 - 118, 150, 128, 15);
         newGameButton = new Button("NEW GAME", Game.WIDTH / 2 + 18, 150, 100, 15);
+        settingsButton = new Button("SETTINGS", 4, 4, 64, 15);
     }
 
     @Override
@@ -43,9 +45,16 @@ public final class TitleScene implements Scene {
         Input in = game.input();
         boolean enter = in.wasKeyPressed(KeyEvent.VK_ENTER) || in.wasKeyPressed(KeyEvent.VK_SPACE);
 
+        if (settingsButton.wasClicked(in)) {
+            game.audio().play(Sfx.CLICK);
+            game.scenes().change(new SettingsScene(game, this));
+            return;
+        }
+
         if (!game.progress().hasStarted()) {
             // First time: click anywhere.
-            boolean clicked = in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView();
+            boolean clicked = in.wasMousePressed(Input.MOUSE_LEFT) && in.isMouseInView()
+                    && !settingsButton.isHovered(in);
             if (clicked || enter) {
                 game.audio().play(Sfx.CLICK);
                 game.scenes().change(new GameScene(game));
@@ -117,6 +126,8 @@ public final class TitleScene implements Scene {
                 Text.drawCentered(g, "CLICK TO START", Game.WIDTH / 2, 154, Palette.WHITE, null, Text.MEDIUM);
             }
         }
+
+        settingsButton.render(g, game.input());
 
         String version = "v" + Game.VERSION;
         Text.drawShadowed(g, version, Game.WIDTH - Text.width(g, version, Text.SMALL) - 4, Game.HEIGHT - 10,

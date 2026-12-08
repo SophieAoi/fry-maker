@@ -3,6 +3,7 @@ package com.frymaker.engine;
 import com.frymaker.audio.Audio;
 import com.frymaker.game.Progress;
 import com.frymaker.game.SaveFile;
+import com.frymaker.game.Settings;
 import com.frymaker.game.TitleScene;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
@@ -22,7 +23,7 @@ import javax.swing.SwingUtilities;
 public final class Game {
 
     public static final String TITLE = "Fry Maker";
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "1.0.0";
     public static final int WIDTH = 320;
     public static final int HEIGHT = 180;
     public static final int DEFAULT_SCALE = 4;
@@ -37,6 +38,8 @@ public final class Game {
     /** No save file until start(), so tests and tools never touch the player's real save. */
     private SaveFile saveFile;
     private Progress progress = Progress.fresh();
+    private Settings settings = new Settings();
+    private boolean settingsLoaded;
     private Window window;
     private boolean debugOverlay;
     private String notice;
@@ -44,8 +47,11 @@ public final class Game {
 
     /** Opens the window, loads sounds and starts the loop on the title screen. */
     public void start() throws InterruptedException, InvocationTargetException {
-        SwingUtilities.invokeAndWait(() -> window = new Window(TITLE, WIDTH, HEIGHT, DEFAULT_SCALE, input));
+        settings = Settings.load(Settings.defaultPath());
+        settingsLoaded = true;
+        SwingUtilities.invokeAndWait(() -> window = new Window(TITLE, WIDTH, HEIGHT, settings.windowScale(), input));
         audio = Audio.load();
+        applyVolumes();
         saveFile = SaveFile.inUserHome();
         progress = saveFile.load();
         audio.resumeMusic();
@@ -79,6 +85,31 @@ public final class Game {
         if (saveFile != null) {
             saveFile.save(progress);
         }
+    }
+
+    public Settings settings() {
+        return settings;
+    }
+
+    /** Applies the current settings (volumes and window size) and saves them. */
+    public void applySettings() {
+        applyVolumes();
+        if (window != null) {
+            window.resize(settings.windowScale());
+        }
+        if (settingsLoaded) {
+            settings.save(Settings.defaultPath());
+        }
+    }
+
+    private void applyVolumes() {
+        audio.setMusicVolume(settings.musicVolume() / 100.0);
+        audio.setSoundVolume(settings.soundVolume() / 100.0);
+    }
+
+    /** True while the F3 debug overlay is on; also unlocks developer shortcuts. */
+    public boolean debugMode() {
+        return debugOverlay;
     }
 
     private void update(double dt) {

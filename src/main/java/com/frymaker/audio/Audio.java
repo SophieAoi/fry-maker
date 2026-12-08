@@ -28,6 +28,8 @@ public final class Audio {
     private final Map<Sfx, Integer> nextVoice = new EnumMap<>(Sfx.class);
     private Clip music;
     private boolean soundOn = true;
+    private double soundVolume = 1.0;
+    private double musicVolume = 1.0;
     private boolean musicOn = true;
     private boolean musicPaused = true;
 
@@ -50,9 +52,7 @@ public final class Audio {
                 audio.voices.put(s, clips);
             }
             audio.music = open(MUSIC);
-            if (audio.music.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                ((FloatControl) audio.music.getControl(FloatControl.Type.MASTER_GAIN)).setValue(MUSIC_GAIN_DB);
-            }
+            audio.applyMusicGain();
             return audio;
         } catch (Exception | LinkageError e) {
             System.err.println("Sound is off: " + e);
@@ -75,7 +75,7 @@ public final class Audio {
 
     public void play(Sfx sfx) {
         Clip[] clips = voices.get(sfx);
-        if (!soundOn || clips == null) {
+        if (!soundOn || soundVolume <= 0 || clips == null) {
             return;
         }
         int i = nextVoice.getOrDefault(sfx, 0);
@@ -109,6 +109,39 @@ public final class Audio {
         return soundOn;
     }
 
+    /** Sound effect volume from 0 (silent) to 1 (full). */
+    public void setSoundVolume(double volume) {
+        soundVolume = Math.clamp(volume, 0, 1);
+        voices.values().forEach(clips -> {
+            for (Clip c : clips) {
+                setGain(c, soundVolume, 0);
+            }
+        });
+    }
+
+    /** Music volume from 0 (silent) to 1 (full, which is still quieter than the effects). */
+    public void setMusicVolume(double volume) {
+        musicVolume = Math.clamp(volume, 0, 1);
+        applyMusicGain();
+        updateMusic();
+    }
+
+    private void applyMusicGain() {
+        if (music != null) {
+            setGain(music, musicVolume, MUSIC_GAIN_DB);
+        }
+    }
+
+    /** Volume 0..1 to decibels on the clip, plus an offset. */
+    private static void setGain(Clip clip, double volume, float offsetDb) {
+        if (!clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+            return;
+        }
+        FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+        float db = volume <= 0.001 ? gain.getMinimum() : (float) (20 * Math.log10(volume)) + offsetDb;
+        gain.setValue(Math.clamp(db, gain.getMinimum(), gain.getMaximum()));
+    }
+
     public boolean isMusicOn() {
         return musicOn;
     }
@@ -121,7 +154,7 @@ public final class Audio {
         if (music == null) {
             return;
         }
-        if (musicOn && !musicPaused) {
+        if (musicOn && !musicPaused && musicVolume > 0) {
             if (!music.isRunning()) {
                 music.loop(Clip.LOOP_CONTINUOUSLY);
             }

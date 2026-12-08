@@ -90,6 +90,19 @@ class CustomerQueueTest {
     }
 
     @Test
+    void frozenPatienceStopsWalkouts() {
+        CustomerQueue q = closedQueue();
+        q.setPatienceFrozen(true);
+        q.arrive(new Order(BoxSize.MEDIUM, true));
+        run(q, 120);
+        assertTrue(walkouts.isEmpty());
+        assertEquals(1.0, q.front().patienceFraction());
+        q.setPatienceFrozen(false);
+        run(q, QueueRules.DEFAULT.patienceSeconds() + 0.1);
+        assertEquals(1, walkouts.size());
+    }
+
+    @Test
     void closedQueueGetsNoArrivals() {
         CustomerQueue q = closedQueue();
         run(q, 60);

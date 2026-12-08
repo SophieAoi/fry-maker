@@ -15,7 +15,26 @@ You need Java 21 or newer. Gradle comes with the project, so from the project fo
 
 `./gradlew build` compiles and runs the tests, and `./gradlew jar` makes a jar in `build/libs/`.
 
+## Making the app
+
+To build a Mac app you can double-click (Java is bundled inside, so it runs on Macs
+without Java installed):
+
+```
+./gradlew packageApp    # build/dist/Fry Maker.app
+./gradlew packageDmg    # build/dist/Fry Maker-1.0.0.dmg, to share
+```
+
+The app isn't signed with an Apple developer account, so the first time someone opens
+it macOS will say it can't check it. Right-click the app, choose Open, then Open again.
+After that it opens normally.
+
+On Windows or Linux, `./gradlew packageApp` builds that system's version instead.
+
 ## How to play
+
+The first time you play, tips at the bottom and a yellow arrow walk you through
+your first order (and nobody loses patience until you've served once).
 
 Grab a potato from the bin and put it on the cutting board. Click the board
 3 times to chop it, then once more to pick up the fries.
@@ -39,9 +58,12 @@ ketchup as a new menu item. Your progress saves automatically.
 
 Other keys:
 
-- Esc or P pauses (Q quits to the title, E ends the day)
+- Esc or P pauses. The game also pauses itself if you switch to another window
 - M turns the music on or off, N does the same for sound effects
 - F3 shows FPS and the mouse position
+
+Volume and window size are in Settings (on the title screen and in the pause menu).
+Your save and settings live in `~/.fry-maker/`. Delete that folder to start completely fresh.
 
 ## Where things are
 
@@ -51,6 +73,7 @@ Other keys:
   Run `./gradlew sprites` after editing them (more in `art/README.md`)
 - `src/main/resources/sounds/` has the sound effects and music. They're made by
   `art/tools/BuildSounds.java`, run `./gradlew sounds` to rebuild them
+- `packaging/` has the app icon, built from the sprites with `./gradlew appIcon`
 - `docs/DESIGN.md` has the design notes (rules, timings, art specs)
 
 ## To do
@@ -62,4 +85,4 @@ Other keys:
 - [x] Real pixel art and animations
 - [x] Sound and effects
 - [x] More days, upgrades and new menu items
-- [ ] Polish and release
+- [x] Polish and release
