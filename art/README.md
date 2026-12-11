@@ -1,15 +1,23 @@
 # Art
 
 All the game's sprites are drawn as text in `art/sprites/`. Each character is one pixel,
-using the 16-color palette in `palette/fry-maker.gpl`:
+using the 32-color "Diner" palette in `palette/fry-maker.gpl` (import it into Aseprite):
 
 ```
-0 black      4 brown       8 red        c blue
-1 navy       5 dark grey   9 orange     d lavender
-2 purple     6 light grey  a yellow     e pink
-3 dk green   7 white       b green      f peach
+0 black        8 cherry red    g ink (black tiles)   o neon pink
+1 plum-black   9 orange        h charcoal            p neon pink core
+  (outlines)   a butter yellow i mint light          q neon cyan
+2 dark cherry  b green         j mint (wall)         r neon cyan core
+3 deep teal    c turquoise     k teal (grout)        s cherry dark
+4 brown        d lavender      l chrome light        t wood dark
+5 dark grey    e pink          m chrome              u wood light
+6 steel        f peach         n chrome dark         v warm light
+7 cream
 . transparent
 ```
+
+The art style: 1950s diner. Mint tile, chrome, cherry vinyl, black-and-cream checker,
+neon. Light comes from the top-left; every sprite has a 1px plum-black outline.
 
 A sprite file looks like this:
 
@@ -40,10 +48,11 @@ delete the matching `.txt` file, or `./gradlew sprites` will overwrite your chan
 
 ## Things the game recolors
 
-- Fries (`item_fries`, `box_fries`, `fryer_fries`) are drawn golden: yellow `a` and orange `9`.
-  The game swaps those two colors to make raw, soggy and burnt fries.
-- The customer is drawn with key colors: shirt `c` + `d`, skin `f` + `e`, hair `0`.
-  Each customer gets their own shirt, skin and hair colors.
+- Fries (`item_fries`, `box_fries`, `fryer_fries`) are drawn golden in three tones: warm light `v`,
+  yellow `a` and orange `9`. The game swaps those colors to make raw, soggy and burnt fries.
+- The customer is drawn with key colors: shirt `c` + `d`, skin `f` + `e`. Hairstyles are a separate
+  sheet (`customer_hair`: pompadour, ponytail, bob, paper hat) drawn with key color `0` for the hair.
+  Each customer gets their own shirt, skin, hairstyle and hair color.
 
 ## The font
 

@@ -43,9 +43,25 @@ public final class Art {
     public static final Sprite CUSTOMER = Assets.sprite("customer");
     /** Frames: neutral, happy, worried, angry. */
     public static final Sprite CUSTOMER_FACE = Assets.sprite("customer_face");
+    /** Frames: pompadour, ponytail, bob, paper hat. Key color 0 is the hair. */
+    public static final Sprite CUSTOMER_HAIR = Assets.sprite("customer_hair");
+    /** The player. Frames: stand, walk A, walk B. */
+    public static final Sprite CHEF = Assets.sprite("chef");
 
     // Room
-    public static final Sprite WALL = Assets.sprite("tile_wall");
+    /** Mint subway tile, 32x10, repeats to fill any wall. */
+    public static final Sprite SUBWAY = Assets.sprite("tile_subway");
+    /** Checker band, chrome rail and cherry vinyl along the bottom of a wall (32x25). */
+    public static final Sprite WALL_TRIM = Assets.sprite("tile_wall_trim");
+    public static final Sprite KITCHEN_TILE = Assets.sprite("tile_kitchen");
+    public static final Sprite KITCHEN_COUNTER = Assets.sprite("kitchen_counter");
+    public static final Sprite PASS_COUNTER = Assets.sprite("pass_counter");
+    public static final Sprite PASS_WALL = Assets.sprite("pass_wall");
+    /** Frames: closed, open. */
+    public static final Sprite DOOR = Assets.sprite("door");
+    public static final Sprite WALL_LAMP = Assets.sprite("wall_lamp");
+    /** Frames: lit, off. */
+    public static final Sprite NEON_OPEN = Assets.sprite("neon_open");
     public static final Sprite FLOOR = Assets.sprite("tile_floor");
     public static final Sprite COUNTER = Assets.sprite("tile_counter");
     public static final Sprite MENU_BOARD = Assets.sprite("menu_board");
@@ -62,7 +78,9 @@ public final class Art {
     private static final Sprite BOX_FRIES_GOLDEN = Assets.sprite("box_fries");
     private static final Sprite FRYER_FRIES_GOLDEN = Assets.sprite("fryer_fries");
 
-    private static final Map<Color, Color> RAW = Map.of(Palette.YELLOW, Palette.WHITE, Palette.ORANGE, Palette.PEACH);
+    // Fries are drawn with three golden tones: WARM_LIGHT highlight, YELLOW body, ORANGE shade.
+    private static final Map<Color, Color> RAW = Map.of(
+            Palette.WARM_LIGHT, Palette.CHROME_LIGHT, Palette.YELLOW, Palette.WHITE, Palette.ORANGE, Palette.PEACH);
     public static final Sprite FRIES_RAW = FRIES_GOLDEN.recolor(RAW);
     private static final Map<Doneness, Sprite> FRIES = byDoneness(FRIES_GOLDEN);
     private static final Map<Doneness, Sprite> BOX_FRIES = byDoneness(BOX_FRIES_GOLDEN);
@@ -85,9 +103,11 @@ public final class Art {
 
     private static Map<Doneness, Sprite> byDoneness(Sprite golden) {
         Map<Doneness, Sprite> m = new EnumMap<>(Doneness.class);
-        m.put(Doneness.SOGGY, golden.recolor(Map.of(Palette.YELLOW, Palette.PEACH, Palette.ORANGE, Palette.LIGHT_GREY)));
+        m.put(Doneness.SOGGY, golden.recolor(Map.of(
+                Palette.WARM_LIGHT, Palette.WHITE, Palette.YELLOW, Palette.PEACH, Palette.ORANGE, Palette.LIGHT_GREY)));
         m.put(Doneness.GOLDEN, golden);
-        m.put(Doneness.BURNT, golden.recolor(Map.of(Palette.YELLOW, Palette.BROWN, Palette.ORANGE, Palette.DARK_GREY)));
+        m.put(Doneness.BURNT, golden.recolor(Map.of(
+                Palette.WARM_LIGHT, Palette.WOOD_LIGHT, Palette.YELLOW, Palette.BROWN, Palette.ORANGE, Palette.WOOD_DARK)));
         return m;
     }
 }

@@ -1,20 +1,23 @@
 size 36x32
-// Steel deep fryer. The oil (fryer_oil) is drawn into the black well at (4, 10).
-.................................... *2
-.............................1111...
-..............................11.... *4
-111111111111111111111111111111111111
-177777777777777777777777777777777771
-166111111111111111111111111111111661
-166100000000000000000000000000001661 *9
-166111111111111111111111111111111661
-166666666666666666666666666666666661
-111111111111111111111111111111111111
-155555555555555555555555555555555551 *2
-155555555555111111111111111111555551
-155555555555555555555555555555555551
-155555555555111111111111111111555551
-155555555555555555555555555555555551
-155555555555111111111111111111555551
-155555555555555555555555555555555551 *2
-111111111111111111111111111111111111
+// Stainless deep fryer with vents and a red basket grip. Oil is drawn into the well at (4, 10).
+.............................11.....
+............................1e81....
+............................1881.... *2
+............................1nm1.... *3
+.1111111111111111111111111111nm1111.
+1llllllllllllllllllllllllllllnmlllm1
+1llnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnlm1
+1l6nggggggggggggggggggggggggggggnmm1 *9
+1l6nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmm1
+1lllllllllllllllllllllllllllllllllm1
+1lmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm1
+1lmlmmmmmmmmmmmmmmmmmmmmmmmmmmmmlmm1
+1lmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm1
+1lmmmmmmmmmmnnnnnnnnnnnnnnnnnnmmmmm1
+1lmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm1
+1lmmmmmmmmmmnnnnnnnnnnnnnnnnnnmmmmm1
+1lmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm1
+1lmmmmmmmmmmnnnnnnnnnnnnnnnnnnmmmmm1
+1lmlmmmmmmmmmmmmmmmmmmmmmmmmmmmmlmm1
+1nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1
+.1111111111111111111111111111111111.

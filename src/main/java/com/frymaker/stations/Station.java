@@ -19,6 +19,7 @@ public abstract class Station {
     protected final Rectangle bounds;
     private final String label;
     private double bumpLeft;
+    private boolean showLabel = true;
 
     protected Station(String label, int x, int y, int width, int height) {
         this.label = label;
@@ -58,6 +59,9 @@ public abstract class Station {
 
     /** Draws a small navy name tag under the station. */
     public void renderLabel(Graphics2D g) {
+        if (!showLabel) {
+            return;
+        }
         int w = Text.width(g, label, Text.SMALL) + 4;
         int y = bounds.y + bounds.height + 2;
         g.setColor(Palette.DARK_NAVY);
@@ -65,7 +69,12 @@ public abstract class Station {
         Text.drawCentered(g, label, centerX(), y + 1, Palette.WHITE, null, Text.SMALL);
     }
 
-    protected int centerX() {
+    /** For stations whose look says what they are and have no room for a name tag. */
+    public void hideLabel() {
+        showLabel = false;
+    }
+
+    public int centerX() {
         return bounds.x + bounds.width / 2;
     }
 

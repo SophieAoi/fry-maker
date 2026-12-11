@@ -37,18 +37,26 @@ import javax.imageio.ImageIO;
  */
 public class BuildSprites {
 
-    /** PICO-8 palette, indexed by hex digit. '#' is white (used by the font). '.' is transparent. */
+    /**
+     * The 32-color "Diner" palette, one character per color: 0-9 then a-v.
+     * Must match com.frymaker.ui.Palette and art/palette/fry-maker.gpl.
+     * '#' is cream (used by the font). '.' is transparent.
+     */
     private static final Map<Character, Integer> PALETTE = new HashMap<>();
 
     static {
         String[] hex = {
-            "000000", "1D2B53", "7E2553", "008751", "AB5236", "5F574F", "C2C3C7", "FFF1E8",
-            "FF004D", "FFA300", "FFEC27", "00E436", "29ADFF", "83769C", "FF77A8", "FFCCAA",
+            // 0-f: the original 16 roles, warmed up for the diner
+            "0D0B10", "241A2E", "6E1E33", "1F6E68", "9C5530", "5B5664", "C3CAD2", "FFF5E1",
+            "E3263F", "F7A428", "FFD84D", "45D483", "45C4D9", "9890B0", "FF93AE", "FFD4B2",
+            // g-v: diner extras (ink, charcoal, mints, chrome, neon, cherry, wood, warm light)
+            "17151C", "34303D", "B5F0E1", "77D6C3", "3A9A8E", "F4F7FA", "8D99A6", "515C69",
+            "FF3D9A", "FFB8DD", "38E4FF", "C4FAFF", "A81B33", "5C3A24", "D79B62", "FFF0B8",
         };
         for (int i = 0; i < hex.length; i++) {
-            PALETTE.put(Character.forDigit(i, 16), 0xFF000000 | Integer.parseInt(hex[i], 16));
+            PALETTE.put(Character.forDigit(i, 32), 0xFF000000 | Integer.parseInt(hex[i], 16));
         }
-        PALETTE.put('#', 0xFFFFF1E8);
+        PALETTE.put('#', 0xFFFFF5E1);
     }
 
     private static final int FIRST_GLYPH = 32;

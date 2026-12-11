@@ -8,6 +8,7 @@ import com.frymaker.entities.BoxSize;
 import com.frymaker.entities.Doneness;
 import com.frymaker.ui.Art;
 import com.frymaker.ui.Button;
+import com.frymaker.ui.Diner;
 import com.frymaker.ui.ItemArt;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
@@ -34,9 +35,9 @@ public final class TitleScene implements Scene {
 
     public TitleScene(Game game) {
         this.game = game;
-        continueButton = new Button("CONTINUE - DAY " + game.progress().day(), Game.WIDTH / 2 - 118, 150, 128, 15);
-        newGameButton = new Button("NEW GAME", Game.WIDTH / 2 + 18, 150, 100, 15);
-        settingsButton = new Button("SETTINGS", 4, 4, 64, 15);
+        continueButton = new Button("CONTINUE - DAY " + game.progress().day(), 74, 150, 112, 15);
+        newGameButton = new Button("NEW GAME", 192, 150, 88, 15);
+        settingsButton = new Button("SETTINGS", 4, Game.HEIGHT - 19, 64, 15);
     }
 
     @Override
@@ -81,30 +82,13 @@ public final class TitleScene implements Scene {
 
     @Override
     public void render(Graphics2D g) {
-        // The shop: plain wallpaper up top, one row of wall tiles, a counter, and floor below.
-        int wallTop = COUNTER_Y - Art.WALL.height();
-        g.setColor(Palette.LAVENDER);
-        g.fillRect(0, 0, Game.WIDTH, wallTop);
-        g.setColor(Palette.DARK_PURPLE);
-        for (int x = 8; x < Game.WIDTH; x += Art.WALL.width()) {
-            g.fillRect(x, 0, 2, wallTop);
-        }
-        for (int x = 0; x < Game.WIDTH; x += Art.WALL.width()) {
-            Art.WALL.draw(g, x, wallTop);
-        }
-        for (int x = 0; x < Game.WIDTH; x += Art.FLOOR.width()) {
-            Art.FLOOR.draw(g, x, COUNTER_Y + Art.COUNTER.height());
-        }
-        for (int x = 0; x < Game.WIDTH; x += Art.COUNTER.width()) {
-            Art.COUNTER.draw(g, x, COUNTER_Y);
-        }
-
-        // Logo on a dark banner.
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(0, 10, Game.WIDTH, 34);
-        g.setColor(Palette.BLACK);
-        g.fillRect(0, 44, Game.WIDTH, 1);
-        Text.drawCentered(g, "FRY MAKER", Game.WIDTH / 2, 15, Palette.YELLOW, Palette.RED, Text.LARGE);
+        // Inside the diner: tiled wall with lamps, the counter, checker floor.
+        Diner.wall(g, 0, COUNTER_Y);
+        Diner.lamp(g, 30, 0);
+        Diner.lamp(g, Game.WIDTH - 30, 0);
+        Diner.counter(g, COUNTER_Y);
+        Diner.floor(g, COUNTER_Y + Art.COUNTER.height(), Game.HEIGHT);
+        renderSign(g);
 
         // A big golden, salted large box sitting on the counter, bobbing gently.
         int bob = (int) Math.round(Math.sin(time * 3) * 2);
@@ -116,14 +100,18 @@ public final class TitleScene implements Scene {
             continueButton.render(g, game.input());
             newGameButton.render(g, game.input());
             if (confirmLeft > 0) {
-                Text.drawCentered(g, "This erases your saved game", Game.WIDTH / 2 + 68, 168, Palette.PINK,
+                Text.drawCentered(g, "This erases your saved game", 236, 168, Palette.PINK,
                         Palette.DARK_NAVY, Text.SMALL);
             }
         } else {
             g.setColor(Palette.DARK_NAVY);
-            g.fillRect(Game.WIDTH / 2 - 52, 150, 104, 15);
+            g.fillRect(Game.WIDTH / 2 - 53, 149, 106, 17);
+            g.setColor(Palette.CHROME_LIGHT);
+            g.fillRect(Game.WIDTH / 2 - 52, 150, 104, 1);
+            g.setColor(Palette.INK);
+            g.fillRect(Game.WIDTH / 2 - 52, 151, 104, 14);
             if ((int) (time * 2) % 2 == 0) {
-                Text.drawCentered(g, "CLICK TO START", Game.WIDTH / 2, 154, Palette.WHITE, null, Text.MEDIUM);
+                Text.drawNeonCentered(g, "CLICK TO START", Game.WIDTH / 2, 154, Text.MEDIUM);
             }
         }
 
@@ -131,6 +119,44 @@ public final class TitleScene implements Scene {
 
         String version = "v" + Game.VERSION;
         Text.drawShadowed(g, version, Game.WIDTH - Text.width(g, version, Text.SMALL) - 4, Game.HEIGHT - 10,
-                Palette.LAVENDER, Palette.DARK_NAVY, Text.SMALL);
+                Palette.WHITE, Palette.INK, Text.SMALL);
+    }
+
+    /** The diner sign: chrome-framed black board, cyan neon border, pink neon name that flickers. */
+    private void renderSign(Graphics2D g) {
+        int x = 62;
+        int y = 8;
+        int w = Game.WIDTH - 2 * x;
+        int h = 48;
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(x - 1, y - 1, w + 2, h + 2);
+        g.setColor(Palette.CHROME_LIGHT);
+        g.fillRect(x, y, w, 1);
+        g.fillRect(x, y, 1, h);
+        g.setColor(Palette.CHROME);
+        g.fillRect(x, y + h - 1, w, 1);
+        g.fillRect(x + w - 1, y, 1, h);
+        g.setColor(Palette.INK);
+        g.fillRect(x + 2, y + 2, w - 4, h - 4);
+
+        int t = (int) (time * 12);
+        boolean flicker = t % 47 == 0 || t % 47 == 3 || t % 89 == 7;
+        // Neon tube border with rounded corners.
+        g.setColor(flicker ? Palette.DARK_GREEN : Palette.NEON_CYAN);
+        g.fillRect(x + 6, y + 4, w - 12, 1);
+        g.fillRect(x + 6, y + h - 5, w - 12, 1);
+        g.fillRect(x + 4, y + 6, 1, h - 12);
+        g.fillRect(x + w - 5, y + 6, 1, h - 12);
+        g.fillRect(x + 5, y + 5, 1, 1);
+        g.fillRect(x + w - 6, y + 5, 1, 1);
+        g.fillRect(x + 5, y + h - 6, 1, 1);
+        g.fillRect(x + w - 6, y + h - 6, 1, 1);
+
+        if (flicker) {
+            Text.drawCentered(g, "FRY MAKER", Game.WIDTH / 2, y + 9, Palette.DARK_PURPLE, null, Text.LARGE);
+        } else {
+            Text.drawNeonCentered(g, "FRY MAKER", Game.WIDTH / 2, y + 9, Text.LARGE);
+        }
+        Text.drawCentered(g, "- OPEN ALL NIGHT -", Game.WIDTH / 2, y + 35, Palette.NEON_CYAN_LIGHT, null, Text.SMALL);
     }
 }

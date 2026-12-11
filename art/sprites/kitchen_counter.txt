@@ -1,0 +1,12 @@
+size 16x20
+// Front of the stainless kitchen counter, tiled along the kitchen.
+llllllllllllllll
+6666666666666666
+mmmmmmmmmmmmmmmm
+nmnnnmnnnmnnnmnh *2
+nmlnnmnnnmnnlmnh
+nmnnnmnnnmnnnmnh *8
+nmlnnmnnnmnnlmnh
+nmnnnmnnnmnnnmnh *2
+hhhhhhhhhhhhhhhh
+gggggggggggggggg *2

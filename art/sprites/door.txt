@@ -1,0 +1,44 @@
+size 28x50
+// Cherry-red diner front door with a porthole window. Frames: closed, open (night outside).
+
+@frame closed
+llllllllllllllllllllllllllll
+l66666666666666666666666666n
+l6e88888888888888888888sssnn *5
+l6e8888888nnnnnn8888888sssnn
+l6e888888nnnhhnnn888888sssnn
+l6e88888nnhhhhhhnn88888sssnn
+l6e8888nnhhihhhhhnn8888sssnn
+l6e888nnhhihhhhhhhnn888sssnn
+l6e888nnhirhhhhhhhnn888sssnn
+l6e888nhhhhhhhhhhhhn888sssnn *2
+l6e888nnhhhhhhhhhhnn888sssnn *2
+l6e8888nnhhhhhhhhnn8888sssnn
+l6e88888nnhhhhhhnn88888sssnn
+l6e888888nnnhhnnn888888sssnn
+l6e8888888nnnnnn8888888sssnn
+l6e88888888888888888888sssnn *7
+l6e8nlllllllllllllllllnsssnn
+l6e8mmmmmmmmmmmmmmmmmmmsssnn
+l6e88888888888888888888sssnn *12
+l6elllllllllllllllllllllssnn
+l6emmmmmmmmmmmmmmmmmmmmmssnn *5
+l6e88888888888888888888sssnn *2
+
+@frame open
+llllllllllllllllllllllllllll
+l66666666666666666666666666n
+l6e88s11111111111111111111nn *3
+l6e88s1111111111111111v111nn
+l6e88s11111111111111111111nn
+l6e88s111v1111111111111111nn
+l6e88s11111111111111111111nn *4
+l6e88s1111111111111v111111nn
+l6e88s11111111111111111111nn *7
+l6e88s11111111v11111111111nn
+l6e88s11111111111111111111nn *7
+l6ells11111111111111111111nn *2
+l6e88s11111111111111111111nn *2
+l6e88sggggggggggggggggggggnn *8
+l6e88s55555555555555555555nn
+l6e88shhhhhhhhhhhhhhhhhhhhnn *9

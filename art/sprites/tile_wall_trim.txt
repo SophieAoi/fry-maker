@@ -1,0 +1,18 @@
+size 32x25
+// Lower wall: black-and-cream checker band, chrome rail, cherry vinyl with tufting.
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+gg77gg77gg77gg77gg77gg77gg77gg77 *2
+77gg77gg77gg77gg77gg77gg77gg77gg *2
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+llllllllllllllllllllllllllllllll
+66666666666666666666666666666666
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+ssssssssssssssssssssssssssssssss
+s8888888s8888888s8888888s8888888
+se888888se888888se888888se888888 *3
+s8888888s8888888s8888888s8888888
+s888e888s888e888s888e888s888e888
+s888s888s888s888s888s888s888s888
+s8888888s8888888s8888888s8888888 *5
+ssssssssssssssssssssssssssssssss *2

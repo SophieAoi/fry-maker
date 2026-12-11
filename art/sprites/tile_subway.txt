@@ -1,0 +1,12 @@
+size 32x10
+// Mint subway tiles with teal grout. Repeats every 32x10 to fill any wall.
+iiiiiiikiiiiiiikiiiiiiikiiiiiiik
+iljjjjjkijjjjjjkiljjjjjkijjjjjjk
+ijjjjjjkijjjjjjkijjjjjjkijjjjjjk
+ijjjjjkkijjjjjkkijjjjjkkijjjjjkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+iiikiiiiiiikiiiiiiikiiiiiiikiiii
+jjjkiljjjjjkijjjjjjkiljjjjjkijjj
+jjjkijjjjjjkijjjjjjkijjjjjjkijjj
+jjkkijjjjjkkijjjjjkkijjjjjkkijjj
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk

@@ -1,20 +1,36 @@
 GIMP Palette
-Name: Fry Maker (PICO-8)
+Name: Fry Maker (Diner 32)
 Columns: 8
 #
-  0   0   0	black
- 29  43  83	dark-navy (outlines)
-126  37  83	dark-purple
-  0 135  81	dark-green
-171  82  54	brown (potato skin, burnt)
- 95  87  79	dark-grey (fryer shade)
-194 195 199	light-grey (fryer metal)
-255 241 232	white
-255   0  77	red (ketchup, box)
-255 163   0	orange (golden shade, oil)
-255 236  39	yellow (golden fries)
-  0 228  54	green
- 41 173 255	blue
-131 118 156	lavender
-255 119 168	pink
-255 204 170	peach (potato flesh, soggy)
+ 13  11  16	0: black
+ 36  26  46	1: plum-black (outlines, UI)
+110  30  51	2: dark cherry
+ 31 110 104	3: deep teal
+156  85  48	4: brown (potato, wood)
+ 91  86 100	5: dark grey
+195 202 210	6: brushed steel
+255 245 225	7: cream
+227  38  63	8: cherry red
+247 164  40	9: orange (golden shade, oil)
+255 216  77	a: butter yellow
+ 69 212 131	b: green
+ 69 196 217	c: turquoise
+152 144 176	d: lavender
+255 147 174	e: pink
+255 212 178	f: peach (skin, potato)
+ 23  21  28	g: ink (black tiles)
+ 52  48  61	h: charcoal
+181 240 225	i: mint light
+119 214 195	j: mint (wall)
+ 58 154 142	k: teal (grout)
+244 247 250	l: chrome light
+141 153 166	m: chrome
+ 81  92 105	n: chrome dark
+255  61 154	o: neon pink
+255 184 221	p: neon pink core
+ 56 228 255	q: neon cyan
+196 250 255	r: neon cyan core
+168  27  51	s: cherry dark
+ 92  58  36	t: wood dark
+215 155  98	u: wood light
+255 240 184	v: warm light

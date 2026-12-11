@@ -5,6 +5,7 @@ import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
 import com.frymaker.ui.Icons;
+import com.frymaker.ui.Diner;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
 import java.awt.Color;
@@ -56,11 +57,12 @@ public final class EndOfDayScene implements Scene {
 
     @Override
     public void render(Graphics2D g) {
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
+        Diner.backdrop(g);
+        g.setColor(Palette.INK);
+        g.fillRect(Game.WIDTH / 2 - 76, 57, 152, 69);
 
         int cx = Game.WIDTH / 2;
-        Text.drawCentered(g, "DAY " + result.day() + " DONE", cx, 10, Palette.YELLOW, Palette.RED, Text.LARGE);
+        Text.drawNeonCentered(g, "DAY " + result.day() + " DONE", cx, 10, Text.LARGE);
 
         // Stars, scaled up 2x so they read as a rating.
         for (int i = 0; i < DayResult.MAX_STARS; i++) {

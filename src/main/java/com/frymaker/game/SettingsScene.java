@@ -5,6 +5,7 @@ import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
 import com.frymaker.ui.Button;
+import com.frymaker.ui.Diner;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
 import java.awt.Graphics2D;
@@ -84,9 +85,11 @@ public final class SettingsScene implements Scene {
     public void render(Graphics2D g) {
         Settings s = game.settings();
         Input in = game.input();
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
-        Text.drawCentered(g, "SETTINGS", Game.WIDTH / 2, 10, Palette.YELLOW, Palette.RED, Text.LARGE);
+        Diner.backdrop(g);
+        // A black panel behind the controls keeps them readable on the wallpaper.
+        g.setColor(Palette.INK);
+        g.fillRect(28, 44, Game.WIDTH - 56, 80);
+        Text.drawNeonCentered(g, "SETTINGS", Game.WIDTH / 2, 12, Text.LARGE);
 
         row(g, 0, "Music", in);
         volumeBar(g, ROW_Y[0], s.musicVolume());
@@ -98,7 +101,7 @@ public final class SettingsScene implements Scene {
                 VALUE_X + VALUE_W / 2, ROW_Y[2] + 4, Palette.WHITE, null, Text.SMALL);
 
         back.render(g, in);
-        Text.drawCentered(g, "M and N mute music and sound anywhere", Game.WIDTH / 2, 164, Palette.LAVENDER, null,
+        Text.drawCentered(g, "M and N mute music and sound anywhere", Game.WIDTH / 2, 162, Palette.MINT_LIGHT, null,
                 Text.SMALL);
     }
 

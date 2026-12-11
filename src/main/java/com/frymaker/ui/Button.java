@@ -45,12 +45,23 @@ public final class Button {
     }
 
     public void render(Graphics2D g, Input in) {
+        // Diner style: black face with a chrome rim (bright top, dark bottom); neon pink when hovered.
         boolean hot = enabled && isHovered(in);
-        g.setColor(hot ? Palette.YELLOW : Palette.BLACK);
-        g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
-        g.setColor(enabled ? Palette.DARK_NAVY : Palette.DARK_GREY);
-        g.fillRect(bounds.x + 1, bounds.y + 1, bounds.width - 2, bounds.height - 2);
-        Color text = !enabled ? Palette.LIGHT_GREY : hot ? Palette.YELLOW : textColor;
+        int x = bounds.x;
+        int y = bounds.y;
+        int w = bounds.width;
+        int h = bounds.height;
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(x, y, w, h);
+        g.setColor(hot ? Palette.NEON_PINK : enabled ? Palette.CHROME_LIGHT : Palette.CHROME_DARK);
+        g.fillRect(x + 1, y + 1, w - 2, 1);
+        g.fillRect(x + 1, y + 1, 1, h - 2);
+        g.setColor(hot ? Palette.CHERRY_DARK : enabled ? Palette.CHROME : Palette.CHARCOAL);
+        g.fillRect(x + 1, y + h - 2, w - 2, 1);
+        g.fillRect(x + w - 2, y + 2, 1, h - 3);
+        g.setColor(enabled ? Palette.INK : Palette.CHARCOAL);
+        g.fillRect(x + 2, y + 2, w - 4, h - 4);
+        Color text = !enabled ? Palette.DARK_GREY : hot ? Palette.NEON_PINK_LIGHT : textColor;
         Text.drawCentered(g, label, bounds.x + bounds.width / 2, bounds.y + (bounds.height - 7) / 2, text, null,
                 Text.MEDIUM);
     }

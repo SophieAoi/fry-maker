@@ -5,6 +5,7 @@ import com.frymaker.engine.Game;
 import com.frymaker.engine.Input;
 import com.frymaker.engine.Scene;
 import com.frymaker.ui.Button;
+import com.frymaker.ui.Diner;
 import com.frymaker.ui.Palette;
 import com.frymaker.ui.Text;
 import java.awt.Graphics2D;
@@ -77,17 +78,16 @@ public final class ShopScene implements Scene {
     @Override
     public void render(Graphics2D g) {
         Progress p = game.progress();
-        g.setColor(Palette.DARK_NAVY);
-        g.fillRect(0, 0, Game.WIDTH, Game.HEIGHT);
+        Diner.backdrop(g);
 
-        Text.drawCentered(g, "UPGRADES", Game.WIDTH / 2, 6, Palette.YELLOW, Palette.RED, Text.LARGE);
+        Text.drawNeonCentered(g, "UPGRADES", Game.WIDTH / 2, 8, Text.LARGE);
         Text.drawCentered(g, "Wallet: $" + p.wallet(), Game.WIDTH / 2, 31, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
 
         int y = ROW_Y;
         Input in = game.input();
         for (Upgrade u : Upgrade.values()) {
             boolean owned = p.owns(u);
-            g.setColor(owned ? Palette.DARK_GREEN : Palette.BLACK);
+            g.setColor(owned ? Palette.CHARCOAL : Palette.INK);
             g.fillRect(10, y, 300, ROW_HEIGHT - 2);
             Text.draw(g, u.title(), 16, y + 3, owned ? Palette.GREEN : Palette.WHITE, Text.MEDIUM);
             Text.draw(g, u.description(), 16, y + 11, Palette.LAVENDER, Text.SMALL);
@@ -95,9 +95,9 @@ public final class ShopScene implements Scene {
             y += ROW_HEIGHT;
         }
 
-        Text.draw(g, "Goal: $" + p.rules().goal(), 14, 158, Palette.LAVENDER, Text.SMALL);
+        Text.draw(g, "Goal: $" + p.rules().goal(), 14, 154, Palette.MINT_LIGHT, Text.SMALL);
         start.render(g, in);
         settings.render(g, in);
-        Text.draw(g, "ESC title", 14, 168, Palette.DARK_GREY, Text.SMALL);
+        Text.draw(g, "ESC title", 14, 164, Palette.MINT, Text.SMALL);
     }
 }

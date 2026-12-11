@@ -132,8 +132,9 @@ Ketchup goes on **after** boxing. A wrong ketchup choice is refused like wrong s
 | Virtual resolution | **320x180**, integer-scaled (x4 = 1280x720 default) |
 | Scaling | Nearest-neighbor only, never smoothed |
 | Grid / tile size | **16x16** |
-| Palette | **PICO-8 16-color** (`art/palette/fry-maker.gpl`) |
-| Outlines | 1px, dark navy `#1D2B53` (not pure black) |
+| Palette | **Diner 32**: 32 colors, `0-9a-v` (`art/palette/fry-maker.gpl`) |
+| Style | 1950s diner: mint subway tile, chrome, cherry vinyl, black/cream checker, neon |
+| Outlines | 1px, plum-black `#241A2E` (not pure black) |
 | Light source | Top-left |
 | Anti-aliasing | None. Hand-place every pixel |
 | Font | 5x9 proportional bitmap font (`art/sprites/font.txt`), caps 7px tall |
@@ -142,13 +143,16 @@ Ketchup goes on **after** boxing. A wrong ketchup choice is refused like wrong s
 
 | Thing | Colors |
 |---|---|
-| Raw potato skin / flesh | `#AB5236` / `#FFCCAA` |
-| Soggy fries | `#FFCCAA` |
-| Golden fries | `#FFEC27` highlight, `#FFA300` shade |
-| Burnt fries | `#AB5236`, `#5F574F` |
-| Ketchup / fry box | `#FF004D` |
-| Fryer metal | `#C2C3C7`, `#5F574F` |
-| Oil | `#FFA300` with `#FFEC27` bubbles |
+| Diner wall | mint `j` tiles, light `i` edges, teal `k` grout |
+| Wall trim | ink/cream checker band, chrome rail `l m n`, cherry vinyl `8 s` |
+| Counter | chrome edge, cream `7` laminate with mint/pink flecks |
+| Floor | charcoal `h` and cream `7` checker |
+| Potato | wood light `u`, brown `4`, wood dark `t` |
+| Golden fries | warm light `v`, yellow `a`, orange `9` |
+| Burnt fries | wood light, brown, wood dark |
+| Cartons | cherry `8` and cream `7` stripes |
+| Chrome (fryer, bell, trash, shaker cap) | `l` highlight, `6` steel, `m`, `n` |
+| Neon | pink `o` with `p` core; cyan `q` with `r` core |
 
 ### Sprite sizes
 
@@ -156,12 +160,14 @@ Ketchup goes on **after** boxing. A wrong ketchup choice is refused like wrong s
 |---|---|---|
 | Items (potato, fries, salt) | 16x16 | 1 |
 | Boxes, fries in box, salt on box | 16x16 | 3 (S, M, L) |
-| Stations | bin 32x32, board 40x32, fryer 36x32, salt 20x32, trash 24x32, bell 40x20 | 1 |
+| Stations | bin 32x32, board 40x32, fryer 36x32, salt 20x32, trash 24x32, bell 40x20, ketchup 16x24 | 1 |
 | Fryer oil | 28x9 | 4 (calm + 3 bubbling) |
 | Customer body | 24x38 | 3 (stand, walk A, walk B) |
 | Customer faces | 12x7 | 4 (neutral, happy, worried, angry) |
+| Customer hair | 16x12 | 4 (pompadour, ponytail, bob, paper hat) |
 | Icons | star 7x7, salt 6x9 | 2 each |
-| Room tiles | wall 32x64, floor 32x32, counter 16x8 | 1 |
+| Room tiles | subway 32x10, wall trim 32x25, floor 32x32, counter 16x8, prep line 16x40 | 1 |
+| Room props | menu board 64x52, wall lamp 24x40, neon OPEN 30x14 (lit, off) | 1-2 |
 
 ### How sprites are made
 

@@ -1,0 +1,11 @@
+size 26x20
+// The service counter between the dining room and the kitchen: chrome top, cherry front.
+llllllllllllllllllllllllll
+66666666666666666666666666
+mmmmmmmmmmmmmmmmmmmmmmmmmm *2
+eeeeeeeeeeeeeeeeeeeeeeeeee
+888888s888888s888888s88888 *11
+ssssssssssssssssssssssssss
+mmmmmmmmmmmmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnnnnnnnnnnnn
+gggggggggggggggggggggggggg

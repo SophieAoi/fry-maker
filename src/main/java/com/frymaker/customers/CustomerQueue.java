@@ -9,19 +9,21 @@ import java.util.random.RandomGenerator;
 /**
  * The line of customers at the counter.
  *
- * Customers walk in from the left, stand in one of {@link #MAX_WAITING} spots (the
- * front spot is next to the service bell), and walk out to the right when served or
- * when their patience runs out. Everyone behind steps forward when the front leaves.
+ * Customers come in through the front door on the left, stand in one of {@link #MAX_WAITING}
+ * spots (the front spot is at the pass, next to the service bell), and walk back out the
+ * door when served or when their patience runs out. Everyone behind steps forward when
+ * the front leaves.
  */
 public final class CustomerQueue {
 
     public static final int MAX_WAITING = 3;
     public static final double FIRST_ARRIVAL_SECONDS = 2;
 
-    /** X of each spot in line, front first. 36px apart so order bubbles don't overlap. */
-    static final int[] SPOT_X = {200, 164, 128};
-    static final int ENTRY_X = -Customer.WIDTH - 4;
-    static final int EXIT_X = 324;
+    /** X of each spot in line, front first (the front spot is at the pass). 32px apart so bubbles don't overlap. */
+    static final int[] SPOT_X = {104, 72, 40};
+    /** Customers come in through the front door on the left, and leave the same way. */
+    static final int ENTRY_X = 4;
+    static final int EXIT_X = 4;
 
     /** Notified when customers come and go on their own. */
     public interface Listener {

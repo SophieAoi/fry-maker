@@ -1,21 +1,26 @@
 size 40x32
-// Light wooden cutting board with a hanging hole. Items are drawn on top at (12, 9).
+// Butcher-block cutting board with a hanging hole. Items are drawn on it at (12, 8).
 ........................................ *8
 .11111111111111111111111111111111111111.
-1777777777777777777777777777777777777771
-1ffffffffffffffffffffffffffffffffffffff1
-1ffffffffffffffffffffffffffffffff111fff1
-1ffffffffffffffffffffffffffffffff151fff1
-1ffffffffffffffffffffffffffffffff111fff1
-1ffffffffffffffffffffffffffffffffffffff1
-1ffff99999999ffffffffffffffffffffffffff1
-1ffffffffffffffffffffffffffffffffffffff1 *4
-1ffffffffffffffffff999999999999ffffffff1
-1ffffffffffffffffffffffffffffffffffffff1 *2
-1ffffffff999999ffffffffffffffffffffffff1
-1ffffffffffffffffffffffffffffffffffffff1 *2
-1999999999999999999999999999999999999991
-1444444444444444444444444444444444444441 *2
+1vvvvvuvvv4vuvvvvvuvvvvvuvvvvvuvv4vvuvv1
+1uuuuu4fffff4uuuuu4fffff4uuuu44fffff4uu1
+1u4uuu4fffff4uuuuu4fffff44uuuu4ffttt4uu1
+1uuuuu4fffff4uuuuu4ff4ff4uuuuu4fftgt4uu1
+1uuuuu4fffff4uuuu44fffff4uuuuu4ffttt4uu1
+1uuuuu4fffff44uuuu4fffff4uuuuu4fffff4uu1
+1uuuuu4ff4ff4uuuuu4fffff4uuuuu4f4fff4uu1
+1uuuu44fffff4uuuuu4fffff4uuu4u4fffff4uu1
+14uuuu4fffff4uuuuu4fffff4uuuuu4fffff4uu1
+1uuuuu4fffff4uuuuu4f4fff4uuuuu4fffff4uu1
+1uuuuu4fffff4uuu4u4fffff4uuuuu4fffff4uu1
+1uuuuu4fffff4uuuuu4fffff4uuuuu4ffff44uu1
+1uuuuu4f4fff4uuuuu4fffff4uuuuu44ffff4uu1
+1uuu4u4fffff4uuuuu4fffff4uu4uu4fffff4uu1
+1uuuuu4fffff4uuuuu4ffff44uuuuu4fffff4uu1
+1uuuuu4fffff4uuuuu44ffff4uuuuu4fffff4uu1
+1uuuuu4fffff4uu4uu4fffff4uuuuu4fffff4u41
+144444t44444t44444t44444t44444t44444t441 *2
+1tttttttttttttttttttttttttttttttttttttt1
 .11111111111111111111111111111111111111.
-..555555555555555555555555555555555555..
+..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..
 ........................................

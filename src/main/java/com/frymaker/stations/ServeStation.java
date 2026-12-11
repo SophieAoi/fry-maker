@@ -9,15 +9,16 @@ import com.frymaker.ui.Text;
 import java.awt.Graphics2D;
 
 /**
- * The service bell on the counter. Hands the box you're holding to the customer
+ * The pass: the service bell on the counter between the kitchen and the dining room. Hands the box you're holding to the customer
  * at the front of the line, who checks it against their order.
  */
 public final class ServeStation extends Station {
 
     private final CustomerQueue customers;
 
+    /** The whole pass is clickable: the wall gap above the counter and the counter itself. */
     public ServeStation(int x, int y, CustomerQueue customers) {
-        super("SERVE", x, y, 40, 20);
+        super("SERVE", x, y, 26, 40);
         this.customers = customers;
     }
 
@@ -49,13 +50,17 @@ public final class ServeStation extends Station {
 
     @Override
     public void render(Graphics2D g, double time) {
-        // Bell on a tray, with the label printed on the tray (there's no room below the counter).
-        Art.BELL.draw(g, bounds.x, bounds.y);
-        Text.drawCentered(g, label(), centerX(), bounds.y + 11, Palette.WHITE, Palette.DARK_PURPLE, Text.SMALL);
+        // The bell sits on the pass counter, whose top is 20 px down.
+        Art.BELL.draw(g, centerX() - Art.BELL.width() / 2, bounds.y + 20 - Art.BELL.height());
     }
 
     @Override
     public void renderLabel(Graphics2D g) {
-        // Drawn on the tray in render().
+        // Printed on the front of the pass counter.
+        int w = Text.width(g, label(), Text.SMALL) + 4;
+        int y = bounds.y + 25;
+        g.setColor(Palette.DARK_NAVY);
+        g.fillRect(centerX() - w / 2, y, w, 9);
+        Text.drawCentered(g, label(), centerX(), y + 1, Palette.WHITE, null, Text.SMALL);
     }
 }

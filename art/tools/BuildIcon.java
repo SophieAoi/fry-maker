@@ -11,7 +11,7 @@ import javax.imageio.ImageIO;
 
 /**
  * Builds the app icon from the game's own sprites: a big golden, salted box of fries on a
- * sky-blue rounded square. The 16x16 pixel design is scaled up by whole numbers (so every
+ * mint rounded square. The 16x16 pixel design is scaled up by whole numbers (so every
  * pixel stays crisp) to each size an icon needs.
  *
  * Run with:  ./gradlew appIcon
@@ -22,7 +22,7 @@ import javax.imageio.ImageIO;
 public class BuildIcon {
 
     private static final int BASE = 16;
-    private static final int SKY = 0xFF29ADFF;   // palette 'c'
+    private static final int SKY = 0xFF77D6C3;   // palette 'j', diner mint
     private static final int LARGE_BOX = 2;      // frame index for size L
 
     public static void main(String[] args) throws Exception {

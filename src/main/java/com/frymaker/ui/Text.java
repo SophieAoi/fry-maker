@@ -35,6 +35,33 @@ public final class Text {
         draw(g, text, x, y, color, style);
     }
 
+    /**
+     * Neon-tube lettering: a dark outer glow, a bright glow ring, then a pale core.
+     * Use NEON_PINK / NEON_PINK_LIGHT or NEON_CYAN / NEON_CYAN_LIGHT for the classic diner look.
+     */
+    public static void drawNeonCentered(Graphics2D g, String text, int centerX, int y, Color glow, Color core,
+                                        Color outerGlow, Style style) {
+        int x = centerX - width(g, text, style) / 2;
+        int ring = Math.max(1, style.scale() / 2);
+        int far = ring + 1;
+        for (int[] d : new int[][] {{-far, 0}, {far, 0}, {0, -far}, {0, far}}) {
+            draw(g, text, x + d[0], y + d[1], outerGlow, style);
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (dx != 0 || dy != 0) {
+                    draw(g, text, x + dx * ring, y + dy * ring, glow, style);
+                }
+            }
+        }
+        draw(g, text, x, y, core, style);
+    }
+
+    /** Pink neon, the default diner sign color. */
+    public static void drawNeonCentered(Graphics2D g, String text, int centerX, int y, Style style) {
+        drawNeonCentered(g, text, centerX, y, Palette.NEON_PINK, Palette.NEON_PINK_LIGHT, Palette.CHERRY_DARK, style);
+    }
+
     public static void drawCentered(Graphics2D g, String text, int centerX, int y,
                                     Color color, Color shadow, Style style) {
         int x = centerX - width(g, text, style) / 2;

@@ -13,47 +13,52 @@ import java.util.concurrent.ConcurrentHashMap;
  * Draws customers (art/sprites/customer.txt) plus the order bubble above their head.
  *
  * The customer sprite is drawn in "key" colors that get swapped per customer, so one
- * drawing makes many different-looking people: shirt (blue + lavender), skin (peach +
- * pink) and hair (black).
+ * drawing makes many different-looking people: shirt (turquoise + lavender), skin (peach +
+ * pink), plus four hairstyles in five hair colors (key color black) from customer_hair.
  */
 public final class CustomerArt {
 
-    /** Top of the customer's head. Feet land on the counter top at y=80. */
-    public static final int TOP_Y = 42;
+    /** Top of the customer sprite. Feet land on the dining room floor at y=160. */
+    public static final int TOP_Y = 124;
     /** Where reaction popups ("Yum!") appear, over the bubble. */
-    public static final int POPUP_Y = 26;
+    public static final int POPUP_Y = 100;
 
-    private static final int BUBBLE_Y = 18;
-    private static final int BUBBLE_W = 34;
+    private static final int BUBBLE_Y = 100;
+    private static final int BUBBLE_W = 30;
     private static final int BUBBLE_H = 22;
-    /** Where customer_face goes on the head. */
+    /** Where customer_face and customer_hair go on the body sprite. */
     private static final int FACE_X = 6;
-    private static final int FACE_Y = 4;
+    private static final int FACE_Y = 5;
+    private static final int HAIR_X = 4;
+    private static final int HAIR_Y = 0;
+    private static final int HAIRSTYLES = 4;
 
-    /** Shirt color + shade pairs. */
+    /** Shirt color + shade pairs: 50s diner wear, including a white tee and a leather jacket. */
     private static final Color[][] SHIRTS = {
-        {Palette.BLUE, Palette.LAVENDER},
-        {Palette.GREEN, Palette.DARK_GREEN},
-        {Palette.PINK, Palette.DARK_PURPLE},
-        {Palette.ORANGE, Palette.BROWN},
-        {Palette.RED, Palette.DARK_PURPLE},
+        {Palette.RED, Palette.CHERRY_DARK},
+        {Palette.BLUE, Palette.DARK_GREEN},
         {Palette.YELLOW, Palette.ORANGE},
+        {Palette.PINK, Palette.DARK_PURPLE},
+        {Palette.MINT, Palette.TEAL},
+        {Palette.WHITE, Palette.LIGHT_GREY},
+        {Palette.CHARCOAL, Palette.INK},
     };
     /** Skin color + shade pairs. */
     private static final Color[][] SKIN = {
         {Palette.PEACH, Palette.PINK},
-        {Palette.ORANGE, Palette.BROWN},
-        {Palette.BROWN, Palette.DARK_PURPLE},
+        {Palette.WOOD_LIGHT, Palette.BROWN},
+        {Palette.BROWN, Palette.WOOD_DARK},
     };
     private static final Color[] HAIR = {
-        Palette.BLACK, Palette.BROWN, Palette.YELLOW, Palette.DARK_PURPLE, Palette.DARK_GREY,
+        Palette.INK, Palette.WOOD_DARK, Palette.BROWN, Palette.YELLOW, Palette.DARK_GREY,
     };
-    private static final int LOOKS = SHIRTS.length * SKIN.length * HAIR.length;
+    private static final int BODY_LOOKS = SHIRTS.length * SKIN.length;
 
     /** Order must match the frames in customer_face.txt. */
     private enum Mood { NEUTRAL, HAPPY, WORRIED, ANGRY }
 
     private static final Map<Integer, Sprite> BODIES = new ConcurrentHashMap<>();
+    private static final Map<Integer, Sprite> HAIRS = new ConcurrentHashMap<>();
 
     private CustomerArt() {}
 
@@ -72,27 +77,34 @@ public final class CustomerArt {
             case WAITING -> c.patienceFraction() < 0.25 ? Mood.WORRIED : Mood.NEUTRAL;
         };
 
-        body(c.look()).draw(g, frame, x, y);
+        int look = Math.floorMod(c.look(), BODY_LOOKS * HAIR.length * HAIRSTYLES);
+        body(look % BODY_LOOKS).draw(g, frame, x, y);
         Art.CUSTOMER_FACE.draw(g, mood.ordinal(), x + FACE_X, y + FACE_Y);
+        int hairColor = (look / BODY_LOOKS) % HAIR.length;
+        int style = look / (BODY_LOOKS * HAIR.length);
+        hair(hairColor).draw(g, style, x + HAIR_X, y + HAIR_Y);
 
         if (c.isWaiting()) {
             drawBubble(g, c, x);
         }
     }
 
-    /** The customer sprite recolored for one look, cached. */
-    private static Sprite body(int look) {
-        return BODIES.computeIfAbsent(Math.floorMod(look, LOOKS), key -> {
-            Color[] shirt = SHIRTS[key % SHIRTS.length];
-            Color[] skin = SKIN[(key / SHIRTS.length) % SKIN.length];
-            Color hair = HAIR[key / (SHIRTS.length * SKIN.length)];
+    /** The customer sprite with one shirt and skin tone, cached. */
+    private static Sprite body(int key) {
+        return BODIES.computeIfAbsent(key, k -> {
+            Color[] shirt = SHIRTS[k % SHIRTS.length];
+            Color[] skin = SKIN[k / SHIRTS.length];
             return Art.CUSTOMER.recolor(Map.of(
                     Palette.BLUE, shirt[0],
                     Palette.LAVENDER, shirt[1],
                     Palette.PEACH, skin[0],
-                    Palette.PINK, skin[1],
-                    Palette.BLACK, hair));
+                    Palette.PINK, skin[1]));
         });
+    }
+
+    /** All four hairstyles in one hair color, cached. */
+    private static Sprite hair(int colorIndex) {
+        return HAIRS.computeIfAbsent(colorIndex, k -> Art.CUSTOMER_HAIR.recolor(Map.of(Palette.BLACK, HAIR[k])));
     }
 
     /** Speech bubble: the box they want, its size letter, salt or no salt, and a patience bar. */
@@ -108,9 +120,10 @@ public final class CustomerArt {
         g.fillRect(bx + 1, by + 1, BUBBLE_W - 2, BUBBLE_H - 2);
 
         var order = c.order();
-        ItemArt.draw(g, new FryBox(order.size(), Doneness.GOLDEN, false), bx + 1, by + 1);
-        Text.drawCentered(g, order.size().letter(), bx + 21, by + 2, Palette.DARK_NAVY, null, Text.MEDIUM);
-        Icons.saltShaker(g, bx + 27, by + 5, !order.salted());
+        // The box they want, with a ketchup dollop if they asked for ketchup.
+        ItemArt.draw(g, new FryBox(order.size(), Doneness.GOLDEN, false, order.ketchup()), bx + 1, by + 1);
+        Text.drawCentered(g, order.size().letter(), bx + 19, by + 2, Palette.DARK_NAVY, null, Text.MEDIUM);
+        Icons.saltShaker(g, bx + 23, by + 5, !order.salted());
 
         // Patience bar along the bottom.
         int barW = BUBBLE_W - 4;

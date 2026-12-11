@@ -1,0 +1,21 @@
+size 26x84
+// Stainless wall above the pass, with a heat lamp glowing over the counter.
+nnnnnnnnnnnnnnnnnnnnnnnnnn
+ll6666666666666666mmmmmmnn *2
+ll66l6666666666666mmmlmmnn
+ll6666666666666666mmmmmmnn *23
+nnnnnnnnnnnnnnnnnnnnnnnnnn
+ll6666666666666666mmmmmmnn *2
+ll66l6666666666666mmmlmmnn
+ll6666666666666666mmmmmmnn *23
+nnnnnnnnnnnnnnnnnnnnnnnnnn
+ll6666666666666666mmmmmmnn *2
+ll66l6666666666666mmmlmmnn
+ll6666666666666666mmmmmmnn *16
+llmmmmmmmmmmmmmmmmmmmmmmnn
+llnnnnnnnnnnnnnnnnnnnnnnnn *4
+ll66v96v96v96v96v9mv9mmmnn
+....v..v..v..v..v..v..v...
+...v..v..v..v..v..v..v....
+.....9..9..9..9..9..9.....
+....9..9..9..9..9..9..9...

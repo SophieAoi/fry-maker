@@ -1,0 +1,33 @@
+size 30x14
+// Neon OPEN sign. Frames: lit, off (the game flickers it now and then).
+
+@frame lit
+.hhhhhhhhhhhhhhhhhhhhhhhhhhhh.
+hggggggggggggggggggggggggggggh
+hggqqqqqqqqqqqqqqqqqqqqqqqqggh
+hgqgggooggoooggoooogoggogggqgh
+hgqggoppoopppooppppopoopoggqgh
+hgqgopoopopoopopooooppopoggqgh
+hgqgopoopopppoopppoopoppoggqgh
+hgqgopoopopoogopoooopoopoggqgh
+hgqggoppoopoggoppppopoopoggqgh
+hgqgggooggoggggoooogoggogggqgh
+hgqggggggggggggggggggggggggqgh
+hggqqqqqqqqqqqqqqqqqqqqqqqqggh
+hggggggggggggggggggggggggggggh
+.hhhhhhhhhhhhhhhhhhhhhhhhhhhh.
+
+@frame off
+.hhhhhhhhhhhhhhhhhhhhhhhhhhhh.
+hggggggggggggggggggggggggggggh
+hgg333333333333333333333333ggh
+hg3gggggggggggggggggggggggg3gh
+hg3ggg22gg222gg2222g2gg2ggg3gh
+hg3gg2gg2g2gg2g2gggg22g2ggg3gh
+hg3gg2gg2g222gg222gg2g22ggg3gh
+hg3gg2gg2g2gggg2gggg2gg2ggg3gh
+hg3ggg22gg2gggg2222g2gg2ggg3gh
+hg3gggggggggggggggggggggggg3gh *2
+hgg333333333333333333333333ggh
+hggggggggggggggggggggggggggggh
+.hhhhhhhhhhhhhhhhhhhhhhhhhhhh.

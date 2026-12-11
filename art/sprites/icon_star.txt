@@ -1,19 +1,20 @@
 size 7x7
 // Reputation star. Frames: earned, lost.
+
 @frame earned
-...a...
-..aaa..
-aaaaaaa
-.aaaa9.
+...v...
+..vvv..
+vvvaaaa
+.aaa99.
 ..aa9..
-.a9.a9.
-.9...9.
+.aa.99.
+.a...9.
 
 @frame lost
-...5...
-..555..
-5555555
-.55555.
-..555..
-.55.55.
-.5...5.
+...m...
+..mmm..
+mmmnnnn
+.nnnhh.
+..nnh..
+.nn.hh.
+.n...h.
