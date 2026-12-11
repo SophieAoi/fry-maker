@@ -58,11 +58,13 @@ ketchup as a new menu item. Your progress saves automatically.
 
 Other keys:
 
-- Esc or P pauses. The game also pauses itself if you switch to another window
+- Esc, P or the II button in the top bar pauses. The game also pauses itself if you
+  switch to another window
 - M turns the music on or off, N does the same for sound effects
 - F3 shows FPS and the mouse position
 
-Volume and window size are in Settings (on the title screen and in the pause menu).
+Volume and window size are in Settings: on the title screen, in the pause menu, and in
+the shop between days.
 Your save and settings live in `~/.fry-maker/`. Delete that folder to start completely fresh.
 
 ## Where things are

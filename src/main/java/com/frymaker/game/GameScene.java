@@ -92,6 +92,8 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     private final Button resumeButton = Button.centered("RESUME", Game.WIDTH / 2, 84, 110);
     private final Button settingsButton = Button.centered("SETTINGS", Game.WIDTH / 2, 103, 110);
     private final Button quitButton = Button.centered("QUIT TO TITLE", Game.WIDTH / 2, 122, 110);
+    /** Always-visible pause button in the top bar, so the menu (and settings) are easy to find. */
+    private final Button menuButton = new Button("II", 106, 1, 18, 14);
     private Station hovered;
     /** Money as shown in the HUD; counts up toward {@link #money}. */
     private double shownMoney;
@@ -142,7 +144,10 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
     public void update(double dt) {
         Input in = game.input();
 
-        if (in.wasKeyPressed(KeyEvent.VK_ESCAPE) || in.wasKeyPressed(KeyEvent.VK_P)) {
+        if (!paused && menuButton.wasClicked(in)) {
+            game.audio().play(Sfx.CLICK);
+            paused = true;
+        } else if (in.wasKeyPressed(KeyEvent.VK_ESCAPE) || in.wasKeyPressed(KeyEvent.VK_P)) {
             paused = !paused;
         } else if (in.wasFocusLost()) {
             paused = true; // switched to another app: don't let customers walk out meanwhile
@@ -373,6 +378,9 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
                 ? "Hands empty - click the BIN for a potato"
                 : "Holding: " + hand.held().describe();
         Text.draw(g, text, 6, STATUS_BAR_Y + 5, hand.isEmpty() ? Palette.LAVENDER : Palette.WHITE, Text.SMALL);
+        String menuHint = "ESC menu";
+        Text.draw(g, menuHint, Game.WIDTH - Text.width(g, menuHint, Text.SMALL) - 6, STATUS_BAR_Y + 5,
+                Palette.LAVENDER, Text.SMALL);
     }
 
     private void renderHeldItem(Graphics2D g) {
@@ -397,6 +405,7 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         // Text cap height is 7px, so y=4 centers it in the 16px bar.
         Text.drawShadowed(g, "$" + (int) shownMoney, 6, 4, Palette.YELLOW, Palette.BLACK, Text.MEDIUM);
         Text.draw(g, "GOAL $" + rules.goal(), 40, 4, Palette.LAVENDER, Text.SMALL);
+        menuButton.render(g, game.input());
         Text.drawCentered(g, "DAY " + rules.day(), Game.WIDTH / 2, 4, Palette.WHITE, Palette.BLACK, Text.MEDIUM);
 
         int secs = (int) Math.ceil(timeLeft);

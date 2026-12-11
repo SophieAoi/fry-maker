@@ -21,6 +21,7 @@ public final class ShopScene implements Scene {
     private final Game game;
     private final Map<Upgrade, Button> buyButtons = new EnumMap<>(Upgrade.class);
     private final Button start;
+    private final Button settings = new Button("SETTINGS", 4, 4, 64, 15);
 
     public ShopScene(Game game) {
         this.game = game;
@@ -53,6 +54,11 @@ public final class ShopScene implements Scene {
     @Override
     public void update(double dt) {
         Input in = game.input();
+        if (settings.wasClicked(in)) {
+            game.audio().play(Sfx.CLICK);
+            game.scenes().change(new SettingsScene(game, this)); // comes back to the shop
+            return;
+        }
         for (Map.Entry<Upgrade, Button> e : buyButtons.entrySet()) {
             if (e.getValue().wasClicked(in) && game.progress().buy(e.getKey())) {
                 game.audio().play(Sfx.BUY);
@@ -91,6 +97,7 @@ public final class ShopScene implements Scene {
 
         Text.draw(g, "Goal: $" + p.rules().goal(), 14, 158, Palette.LAVENDER, Text.SMALL);
         start.render(g, in);
+        settings.render(g, in);
         Text.draw(g, "ESC title", 14, 168, Palette.DARK_GREY, Text.SMALL);
     }
 }
