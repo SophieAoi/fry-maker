@@ -36,6 +36,10 @@ On Windows or Linux, `./gradlew packageApp` builds that system's version instead
 The first time you play, tips at the bottom and a yellow arrow walk you through
 your first order (and nobody loses patience until you've served once).
 
+You're the chef. Customers come in through the front door on the left and line up
+at the pass; the kitchen is on the right. Click anything in the kitchen and the chef
+walks over and uses it, carrying whatever you're holding.
+
 Grab a potato from the bin and put it on the cutting board. Click the board
 3 times to chop it, then once more to pick up the fries.
 

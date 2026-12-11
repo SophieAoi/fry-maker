@@ -315,7 +315,6 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         world.dispose();
 
         renderStatusBar(g);
-        renderHeldItem(g);
         renderHud(g);
         if (paused) {
             renderPause(g);
@@ -329,11 +328,17 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
             CustomerArt.draw(g, c, elapsed);
         }
 
+        // Back to front: stations on the wall and counter, the chef, then things on the floor.
         for (Station s : stations) {
-            int bump = s.bumpOffset();
-            g.translate(0, bump); // squash down a pixel right after a successful click
-            s.render(g, elapsed);
-            g.translate(0, -bump);
+            if (!floorStations.contains(s)) {
+                renderStation(g, s);
+            }
+        }
+        renderChef(g);
+        for (Station s : floorStations) {
+            renderStation(g, s);
+        }
+        for (Station s : stations) {
             s.renderLabel(g);
         }
         if (hovered != null) {
@@ -352,21 +357,96 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         popups.render(g);
     }
 
+    private void renderStation(Graphics2D g, Station s) {
+        int bump = s.bumpOffset();
+        g.translate(0, bump); // squash down a pixel right after a successful click
+        s.render(g, elapsed);
+        g.translate(0, -bump);
+    }
+
+    /** The chef, walking or standing, carrying whatever is in hand in front of them. */
+    private void renderChef(Graphics2D g) {
+        int x = (int) Math.round(chef.x());
+        int frame = chef.isWalking() ? 1 + (int) (elapsed * 8) % 2 : 0;
+        int y = CHEF_TOP - (frame == 1 ? 1 : 0);
+        // Soft shadow on the floor.
+        g.setColor(Palette.INK);
+        g.fillRect(x + 4, CHEF_TOP + 41, 16, 2);
+        Art.CHEF.draw(g, frame, x, y);
+        if (!hand.isEmpty()) {
+            ItemArt.draw(g, hand.held(), x + 4, y + 17);
+        }
+    }
+
     private void renderRoom(Graphics2D g) {
-        // The dining side: mint tile wall with lamps and a neon sign, then the counter.
-        Diner.wall(g, HUD_HEIGHT, COUNTER_Y);
-        Diner.lamp(g, 100, HUD_HEIGHT);
-        Diner.lamp(g, 256, HUD_HEIGHT);
-        Diner.neonSign(g, 284, 22, elapsed);
-        Diner.counter(g, COUNTER_Y);
-        // The kitchen side: checker floor, and the stainless line the stations stand on.
-        Diner.floor(g, KITCHEN_Y, PREP_LINE_Y);
-        Diner.prepLine(g, PREP_LINE_Y);
+        // Dining room: mint tile wall, the front door with the neon sign over it, a lamp.
+        Graphics2D dining = (Graphics2D) g.create();
+        dining.clipRect(0, 0, PASS_X, Game.HEIGHT);
+        Diner.wall(dining, HUD_HEIGHT, FLOOR_Y);
+        dining.dispose();
+        boolean doorOpen = customers.everyone().stream().anyMatch(c -> c.x() < 32);
+        Art.DOOR.draw(g, doorOpen ? 1 : 0, 2, FLOOR_Y - Art.DOOR.height());
+        Diner.neonSign(g, 1, FLOOR_Y - Art.DOOR.height() - 16, elapsed);
+        Diner.lamp(g, 116, HUD_HEIGHT);
+
+        // Kitchen: cream tiles, the wall shelf, a clock, and the stainless counter.
+        for (int y = HUD_HEIGHT; y < COUNTER_TOP; y += Art.KITCHEN_TILE.height()) {
+            for (int x = PASS_X; x < Game.WIDTH; x += Art.KITCHEN_TILE.width()) {
+                Art.KITCHEN_TILE.draw(g, x, y);
+            }
+        }
+        renderShelf(g);
+        renderClock(g, 296, 38);
+        for (int x = KITCHEN_X; x < Game.WIDTH; x += Art.KITCHEN_COUNTER.width()) {
+            Art.KITCHEN_COUNTER.draw(g, x, COUNTER_TOP);
+        }
+
+        // The pass: steel wall with a heat lamp, an opening, and the counter with the bell.
+        Art.PASS_WALL.draw(g, PASS_X, HUD_HEIGHT);
+        Art.PASS_COUNTER.draw(g, PASS_X, COUNTER_TOP);
+
+        Diner.floor(g, FLOOR_Y, STATUS_BAR_Y);
+    }
+
+    private void renderShelf(Graphics2D g) {
+        int x0 = KITCHEN_X + 2;
+        int x1 = 268;
+        g.setColor(Palette.CHROME_LIGHT);
+        g.fillRect(x0, SHELF_Y, x1 - x0, 1);
+        g.setColor(Palette.CHROME);
+        g.fillRect(x0, SHELF_Y + 1, x1 - x0, 1);
+        g.setColor(Palette.CHROME_DARK);
+        g.fillRect(x0, SHELF_Y + 2, x1 - x0, 1);
+        for (int bx : new int[] {x0 + 6, x1 - 8}) {
+            for (int i = 0; i < 4; i++) {
+                g.fillRect(bx, SHELF_Y + 3 + i, 4 - i, 1);
+            }
+        }
+    }
+
+    /** A kitchen wall clock whose hand goes round once over the day. */
+    private void renderClock(Graphics2D g, int cx, int cy) {
+        g.setColor(Palette.DARK_NAVY);
+        g.fillOval(cx - 10, cy - 10, 21, 21);
+        g.setColor(Palette.CHROME);
+        g.fillOval(cx - 9, cy - 9, 19, 19);
+        g.setColor(Palette.WHITE);
+        g.fillOval(cx - 7, cy - 7, 15, 15);
+        g.setColor(Palette.DARK_NAVY);
+        for (int[] d : new int[][] {{0, -6}, {6, 0}, {0, 6}, {-6, 0}}) {
+            g.fillRect(cx + d[0], cy + d[1], 1, 1);
+        }
+        double angle = elapsed / DAY_LENGTH_SECONDS * Math.PI * 2 - Math.PI / 2;
+        g.setColor(Palette.RED);
+        g.drawLine(cx, cy, cx + (int) Math.round(Math.cos(angle) * 5), cy + (int) Math.round(Math.sin(angle) * 5));
+        g.setColor(Palette.DARK_NAVY);
+        g.drawLine(cx, cy, cx, cy - 4);
+        g.fillRect(cx, cy, 1, 1);
     }
 
     private void renderMenuBoard(Graphics2D g) {
-        int x = 8;
-        int y = 22;
+        int x = 40;
+        int y = 24;
         Art.MENU_BOARD.draw(g, x, y);
         Text.drawNeonCentered(g, "MENU", x + 32, y + 6, Palette.NEON_CYAN, Palette.NEON_CYAN_LIGHT,
                 Palette.DARK_GREEN, Text.MEDIUM);
@@ -405,19 +485,6 @@ public final class GameScene implements Scene, StationContext, CustomerQueue.Lis
         String menuHint = "ESC menu";
         Text.draw(g, menuHint, Game.WIDTH - Text.width(g, menuHint, Text.SMALL) - 6, STATUS_BAR_Y + 5,
                 Palette.CHROME, Text.SMALL);
-    }
-
-    private void renderHeldItem(Graphics2D g) {
-        Input in = game.input();
-        if (hand.isEmpty() || !in.isMouseInView()) {
-            return;
-        }
-        int x = in.mouseX() - ItemArt.SIZE / 2;
-        int y = in.mouseY() - ItemArt.SIZE + 2;
-        // Shadow under the cursor makes the item read as "carried".
-        g.setColor(Palette.DARK_NAVY);
-        g.fillOval(x + 3, in.mouseY() + 2, 10, 3);
-        ItemArt.draw(g, hand.held(), x, y);
     }
 
     private void renderHud(Graphics2D g) {

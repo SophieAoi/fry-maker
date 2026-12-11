@@ -110,20 +110,31 @@ Ketchup goes on **after** boxing. A wrong ketchup choice is refused like wrong s
 
 ## 7. Screen Layout (320x180 virtual pixels)
 
+A side view of the diner: dining room on the left, kitchen on the right, one floor line.
+
 ```
-+--------------------------------------------------------------+  y=0
-| $ 12   Goal $25            DAY 1            02:14     * * *  |  HUD (16px)
-+--------------------------------------------------------------+  y=16
-|                                                              |
-|   [cust3]   [cust2]   [cust1]  <- queue walks left to right  |  Customer area
-|                                 (order bubble)               |  (~64px)
-+==================== C O U N T E R ===========================+  y=80
-|                                                              |
-|  [BIN]  [BOARD]   [FRYER  ][FRYER  ]  [SALT]  [S][M][L] [TR] |  Kitchen
-|  32x32   32x32     basket A basket B   16x32   box rack  can |  (~100px)
-|                                                              |
-+--------------------------------------------------------------+  y=180
+y=0   +----------------------------------------------------------------------------+
+      | $12  GOAL $25  [II]           DAY 1                       * * *    2:14    |  HUD (16px)
+y=16  +------------------------------+------+-------------------------------------+
+      | mint tile wall    [MENU]  lamp| pass | cream tile wall              (clock) |
+      |                               | wall | [ketchup] [S][M][L] [SALT]           |  wall shelf, y=72
+      | [OPEN]                        |      |  FRYER   FRYER   BOARD   BIN         |  counter top, y=120
+      | [door]  cust3  cust2  cust1 ->| bell |         chef walks here      [trash] |
+y=140 +---------- checker floor ------+------+-------------------------------------+  floor
+y=164 | Holding: ... / TIP: ...                                        ESC menu   |  status bar
+y=180 +----------------------------------------------------------------------------+
+        x=0                          x=132  x=158                            x=320
 ```
+
+- **Customers** come in through the front door at the far left, line up at x = 104 / 72 / 40
+  (front first, at the pass), and leave back out through the door. The door swings open
+  while someone is in the doorway.
+- **The chef** walks along the kitchen floor (x = 158..294). Clicking a station sends the chef
+  there; the action happens on arrival, and the latest click wins. Whatever you're holding is
+  carried in the chef's hands. Walking speed is 180 px/s, so the far end of the kitchen is
+  under a second away.
+- **Stations**: wall shelf (ketchup, S/M/L boxes, salt), counter (fryer, fryer, board, potato
+  crate), floor (trash). SERVE is the bell on the pass.
 
 ## 8. Art Direction
 
@@ -160,14 +171,16 @@ Ketchup goes on **after** boxing. A wrong ketchup choice is refused like wrong s
 |---|---|---|
 | Items (potato, fries, salt) | 16x16 | 1 |
 | Boxes, fries in box, salt on box | 16x16 | 3 (S, M, L) |
-| Stations | bin 32x32, board 40x32, fryer 36x32, salt 20x32, trash 24x32, bell 40x20, ketchup 16x24 | 1 |
+| Stations | bin 32x32, board 40x32, fryer 36x32, salt 20x32, trash 24x32, ketchup 16x24 | 1 |
 | Fryer oil | 28x9 | 4 (calm + 3 bubbling) |
 | Customer body | 24x38 | 3 (stand, walk A, walk B) |
 | Customer faces | 12x7 | 4 (neutral, happy, worried, angry) |
 | Customer hair | 16x12 | 4 (pompadour, ponytail, bob, paper hat) |
 | Icons | star 7x7, salt 6x9 | 2 each |
-| Room tiles | subway 32x10, wall trim 32x25, floor 32x32, counter 16x8, prep line 16x40 | 1 |
-| Room props | menu board 64x52, wall lamp 24x40, neon OPEN 30x14 (lit, off) | 1-2 |
+| Room tiles | subway 32x10, wall trim 32x25, floor 32x32, counter 16x8 | 1 |
+| Room props | menu board 64x52, wall lamp 24x40, neon OPEN 30x14 (lit, off), door 28x50 (closed, open) | 1-2 |
+| Kitchen | tile 16x8, counter front 16x20, pass wall 26x84, pass counter 26x20, bell 20x12 | 1 |
+| Chef | 24x44 | 3 (stand, walk A, walk B) |
 
 ### How sprites are made
 
